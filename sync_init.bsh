@@ -1,0 +1,31 @@
+G_FAIL="Git pull failed"
+I_FAIL="Failed to update packages"
+STOP="Press STOP to kill server."
+AGO="hour$( (( HOURS != 1 )) && echo "s" ) ago."
+
+if [[ -d .git ]]; then
+  git pull || {
+  echo "${G_FAIL}. ${STOP}"
+  HOURS=1
+  while true; do
+    sleep 3600
+    echo "${G_FAIL} ${HOURS} ${AGO}"
+    HOURS=$(( HOURS + 1 ))
+  done
+  }
+fi
+
+if [[ -f package.json ]]; then
+  npm install --no-fund --no-audit &&
+  npm prune --no-fund --no-audit || {
+    echo "${I_FAIL}. ${STOP}"
+    HOURS=1
+    while true; do
+      sleep 3600
+      echo "${I_FAIL} ${HOURS} ${AGO}"
+      HOURS=$(( HOURS + 1 ))
+    done
+  }
+
+  npm audit --json > npm-audit.json || true
+fi
