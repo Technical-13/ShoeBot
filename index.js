@@ -28,7 +28,7 @@ const zettel = {
   config: buildPath( { ext: 'json', name: 'config' } ),
   contacts: buildPath( { ext: 'json', name: 'contacts', type: 'jsonObjects' } ),
   db: buildPath( { type: 'mongodb' } ),
-//  discord: buildPath( { ext: 'js', name: 'clientDiscord', type: 'functions' } ),
+  // discord: buildPath( { ext: 'js', name: 'clientDiscord', type: 'functions' } ),
   Err: buildPath( { ext: 'js', name: 'Err', type: 'functions' } ),
   i18n: buildPath( { group: 'i18n', type: 'functions' } ),
   initDB: buildPath( { ext: 'js', name: 'initialize', type: 'mongodb' } ),
@@ -67,27 +67,27 @@ Object.entries( config.dbData.ver ).forEach( ( [ key, value ] ) => {
   config.dbData.ver[ key ] = newDate;
 } );
 
-/*
-const dClient = require( z.discord.path );
-const iDiscoBots = [];
-const { personas } = config.discord;
-personas.forEach( ego => { if ( ego.enabled ) { iDiscoBots.push( ego.idn ); } } );
+
+// const dClient = require( z.discord.path );
+// const iDiscoBots = [ config.idn ];
+// const { Personas } = config;
+// Personas.forEach( ego => { if ( ego.enabled ) { iDiscoBots.push( ego.idn ); } } );
 
 require( z.initDB.path )().then( async () => {
   console.log( '%s', chalk.hex( '#00DD00' ).bold( 'Database initialization sequence completed successfully.' ) );
 
-  const discord = {};
+/*  const discord = {};
   for ( const sEgo of iDiscoBots ) {
-    const persona = personas.find( p => p.idn === sEgo );
+    const persona = Personas.find( p => p.idn === sEgo );
     discord[ sEgo ] = await dClient( persona );
     if ( !discord[ sEgo ] ) {
       console.error( '%s %s', chalk.hex( '#CC0000' )( 'Failed to initialize Discord client:' ), chalk.hex( '#FF5555' ).bold( persona.botName ) );
     }
   }
-  bot.discord = discord;
+  bot.discord = discord;//*/
 
 //  require( z.webDash.path )();
 } ).catch( errDB => {
   console.error( 'Failed to initialize database in %s: %o', chalk.hex( '#FFA500' ).bold( modData.path ), errDB );
   throw new Error( 'Start aborted.' );
-} );//*/
+} );
