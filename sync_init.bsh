@@ -1,7 +1,7 @@
 G_FAIL="Git pull failed"
 I_FAIL="Failed to update packages"
 STOP="Press STOP to kill server."
-AGO="hour$( (( HOURS != 1 )) && echo "s" ) ago."
+AGO="hour ago."
 
 if [[ -d .git ]]; then
   git pull || {
@@ -11,6 +11,7 @@ if [[ -d .git ]]; then
     sleep 3600
     echo "${G_FAIL} ${HOURS} ${AGO}"
     HOURS=$(( HOURS + 1 ))
+    AGO="hours ago."
   done
   }
 fi
@@ -24,6 +25,7 @@ if [[ -f package.json ]]; then
       sleep 3600
       echo "${I_FAIL} ${HOURS} ${AGO}"
       HOURS=$(( HOURS + 1 ))
+      AGO="hours ago."
     done
   }
 
