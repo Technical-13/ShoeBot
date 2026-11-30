@@ -1,7 +1,8 @@
+AGO="hour ago."
 G_FAIL="Git pull failed"
+GET_JSON=false
 I_FAIL="Failed to update packages"
 STOP="Press STOP to kill server."
-AGO="hour ago."
 
 if [[ -d .git ]]; then
   git pull || {
@@ -17,8 +18,10 @@ if [[ -d .git ]]; then
 fi
 
 if [[ -f package.json ]]; then
-  npm install --no-fund --no-audit &&
-  npm prune --no-fund --no-audit || {
+  printf "== npm install ==\n" > npm-install.log &&
+  npm install --no-fund --no-audit >> npm-install.log 2>&1 &&
+  printf "\n\n== npm prune ==\n" >> npm-install.log &&
+  npm prune --no-fund --no-audit >> npm-install.log 2>&1 || {
     echo "${I_FAIL}. ${STOP}"
     HOURS=1
     while true; do
@@ -29,5 +32,10 @@ if [[ -f package.json ]]; then
     done
   }
 
-  npm audit --json > npm-audit.json || true
+  printf '\n\n== npm audit ==\n' >> npm-install.log &&
+  npm audit >> npm-install.log 2>&1 || true
+
+  if $GET_JSON; then
+    npm audit --json > npm-audit.json || true
+  fi
 fi
