@@ -1,41 +1,103 @@
+DO_UPDATE=true
 GET_JSON=false
 START_BOT=false
 
 AGO="hour ago."
-B_CRASH="The bot crashed with exit code "
-B_STOP="The bot has stopped"
-G_FAIL="Git pull failed"
-I_FAIL="Failed to update packages"
 STOP="Press STOP to kill server."
 
 idleMessage() {
-  echo "$1. ${STOP}"; HOURS=1; while true; do
+  echo "…$1. ${STOP}"; HOURS=1; while true; do
     sleep 3600
-    echo "$1 ${HOURS} ${AGO}"
+    echo "…$1 ${HOURS} ${AGO}"
     if (( HOURS % 6 == 0 )); then echo "${STOP}"; fi
     HOURS=$(( HOURS + 1 ))
     AGO="hours ago."
   done
 }
 
-if [[ -d .git ]]; then git pull || idleMessage "$G_FAIL"; fi
+echo "Startup Process Initiated…" &&
+printf "# **Startup Process Initiated**:" > bash-log.md
 
-if [[ -f package.json ]]; then
-  printf "== npm install ==" > npm-install.log &&
-  npm install --no-fund --no-audit >> npm-install.log 2>&1 &&
-  printf "\n== npm prune ==" >> npm-install.log &&
-  npm prune --no-fund --no-audit >> npm-install.log 2>&1 || idleMessage "$I_FAIL"
+if [[ "$DO_UPDATE" == "true" ]]; then
+  echo "Starting updates…"
+  printf "\n\n## **Starting updates**:" >> bash-log.md
 
-  printf '\n== npm audit ==' >> npm-install.log &&
-  npm audit >> npm-install.log 2>&1 || true
-
-  if [[ "$GET_JSON" == "true" ]]; then npm audit --json > npm-audit.json || true; fi
-fi
-
-if [[ "$START_BOT" == "true" ]] && [[ -f index.js ]]; then
-  node index.js >> bot-exit.log 2>&1
-  EXIT_CODE=$?
-  if (( EXIT_CODE == 0 )); then idleMessage "$B_STOP"
-  else idleMessage "${B_CRASH} $EXIT_CODE"
+  echo "Processing 'git pull'…"
+  printf "\n### **Processing 'git pull'**:" >> bash-log.md
+  if [[ -d .git ]]; then
+    git pull >> bash-log.md 2>&1 &&
+    echo "…'git pull' completed." &&
+    printf "\n'git pull' completed.\n" >> bash-log.md ||
+    idleMessage "'git pull' failed"
+  else
+    echo "…skipped updating bot files from GitHub because '.git' folder is missing."
+    printf "\n…skipped updating bot files from GitHub because '.git' folder is missing.\n" >> bash-log.md
   fi
+
+  echo "Processing npm updates from 'package.json'…"
+  printf "\n### **Processing npm updates from 'package.json'**:" >> bash-log.md
+  if [[ -f package.json ]]; then
+    echo "…'npm install --no-fund --no-audit' started:"
+    printf "\n#### **npm install**:" >> bash-log.md &&
+    npm install --no-fund --no-audit >> bash-log.md 2>&1 &&
+    echo "…npm install --no-fund --no-audit completed." &&
+    printf "\n…npm install completed.\n" >> bash-log.md &&
+    echo "…npm prune --no-fund --no-audit started:" &&
+    printf "\n#### **npm prune**:" >> bash-log.md &&
+    npm prune --no-fund --no-audit >> bash-log.md 2>&1 &&
+    echo "…npm prune --no-fund --no-audit completed." &&
+    printf "\n…npm prune completed.\n" >> bash-log.md ||
+    idleMessage "Failed to update packages"
+
+    echo "…npm audit started:" &&
+    printf "\n#### **npm audit**:" >> bash-log.md &&
+    if npm audit >> bash-log.md 2>&1; then
+      echo "…npm audit completed." &&
+      printf "\n…npm audit completed.\n" >> bash-log.md
+    else
+      if [[ "$GET_JSON" == "false" ]]; then
+        G_JSON_OR=" and is overriding 'GET_JSON=false'"
+        GET_JSON=true
+      fi
+      echo "…npm audit returned a nonzero exit code${G_JSON_OR}." &&
+      printf "\n…npm audit returned a nonzero exit code${G_JSON_OR}.\n" >> bash-log.md
+    fi
+
+    if [[ "$GET_JSON" == "true" ]]; then
+      echo "…npm audit > json started:" &&
+      printf "\n### **npm audit > json**:" >> bash-log.md &&
+      npm audit --json > npm-audit.json || true
+      echo "…npm audit > json completed." &&
+      printf "\n…npm audit > json completed.\n" >> bash-log.md
+    fi
+  else
+    echo "…skipped updating bot npm environment because 'package.json' is missing."
+    printf "\n…skipped updating bot npm environment because 'package.json' is missing.\n" >> bash-log.md
+  fi
+else
+  echo "Skipping updates…"
+  printf "\nSkipping updates…" >> bash-log.md
 fi
+
+if [[ "$START_BOT" == "true" ]]; then
+  echo "Starting bot…"
+  printf "\n\n## **Starting bot**:" >> bash-log.md
+  if [[ -f index.js ]]; then
+    node index.js >> bot-exit.log 2>&1
+    EXIT_CODE=$?
+    if (( EXIT_CODE == 0 )); then idleMessage "The bot has stopped"
+    else idleMessage "The bot crashed with exit code $EXIT_CODE"
+    fi
+  else
+    echo "…skipped starting bot because 'index.js' is missing."
+    printf "\n…skipped starting bot because 'index.js' is missing.\n" >> bash-log.md
+    idleMessage "Unable to start bot as 'index.js' is missing"
+  fi
+elif [[ "$DO_UPDATE" == "true" ]]; then
+  idleMessage "Update only process completed"
+else
+  echo "Skipping starting bot…"
+  printf "\nSkipping starting bot…" >> bash-log.md
+fi
+
+idleMessage "all processes completed"
