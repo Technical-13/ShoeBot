@@ -21,18 +21,18 @@ idleMessage() {
 if [[ -d .git ]]; then git pull || idleMessage "$G_FAIL"; fi
 
 if [[ -f package.json ]]; then
-  printf "== npm install ==\n" > npm-install.log &&
+  printf "== npm install ==" > npm-install.log &&
   npm install --no-fund --no-audit >> npm-install.log 2>&1 &&
-  printf "\n\n== npm prune ==\n" >> npm-install.log &&
+  printf "\n== npm prune ==" >> npm-install.log &&
   npm prune --no-fund --no-audit >> npm-install.log 2>&1 || idleMessage "$I_FAIL"
 
-  printf '\n\n== npm audit ==\n' >> npm-install.log &&
+  printf '\n== npm audit ==' >> npm-install.log &&
   npm audit >> npm-install.log 2>&1 || true
 
-  if $GET_JSON; then npm audit --json > npm-audit.json || true; fi
+  if [[ "$GET_JSON" == "true" ]]; then npm audit --json > npm-audit.json || true; fi
 fi
 
-if $START_BOT && [[ -f index.js ]]; then
+if [[ "$START_BOT" == "true" ]] && [[ -f index.js ]]; then
   node index.js >> bot-exit.log 2>&1
   EXIT_CODE=$?
   if (( EXIT_CODE == 0 )); then idleMessage "$B_STOP"
