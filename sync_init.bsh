@@ -1,55 +1,41 @@
-CRASH_IDLE=true
 GET_JSON=false
 START_BOT=false
 
 AGO="hour ago."
-B_CRASH="The bot crashed"
+B_CRASH="The bot crashed with exit code "
+B_STOP="The bot has stopped"
 G_FAIL="Git pull failed"
 I_FAIL="Failed to update packages"
 STOP="Press STOP to kill server."
 
-if [[ -d .git ]]; then
-  git pull ||
-  { echo "${G_FAIL}. ${STOP}"; HOURS=1; while true; do
-      sleep 3600
-      echo "${G_FAIL} ${HOURS} ${AGO}"
-      HOURS=$(( HOURS + 1 ))
-      AGO="hours ago."
-    done
-  }
-fi
+idleMessage() {
+  echo "$1. ${STOP}"; HOURS=1; while true; do
+    sleep 3600
+    echo "$1 ${HOURS} ${AGO}"
+    if (( HOURS % 6 == 0 )); then echo "${STOP}"; fi
+    HOURS=$(( HOURS + 1 ))
+    AGO="hours ago."
+  done
+}
+
+if [[ -d .git ]]; then git pull || idleMessage "$G_FAIL"; fi
 
 if [[ -f package.json ]]; then
   printf "== npm install ==\n" > npm-install.log &&
   npm install --no-fund --no-audit >> npm-install.log 2>&1 &&
   printf "\n\n== npm prune ==\n" >> npm-install.log &&
-  npm prune --no-fund --no-audit >> npm-install.log 2>&1 ||
-  { echo "${I_FAIL}. ${STOP}"; HOURS=1; while true; do
-      sleep 3600
-      echo "${I_FAIL} ${HOURS} ${AGO}"
-      HOURS=$(( HOURS + 1 ))
-      AGO="hours ago."
-    done
-  }
+  npm prune --no-fund --no-audit >> npm-install.log 2>&1 || idleMessage "$I_FAIL"
 
   printf '\n\n== npm audit ==\n' >> npm-install.log &&
   npm audit >> npm-install.log 2>&1 || true
 
-  if $GET_JSON; then
-    npm audit --json > npm-audit.json || true
-  fi
+  if $GET_JSON; then npm audit --json > npm-audit.json || true; fi
 fi
 
 if $START_BOT && [[ -f index.js ]]; then
   node index.js >> bot-exit.log 2>&1
   EXIT_CODE=$?
-  if $CRASH_IDLE || $EXIT_CODE = 0; then;
-    { echo "${B_CRASH}. ${STOP}"; HOURS=1; while true; do
-        sleep 3600
-        echo "${B_CRASH} ${HOURS} ${AGO}"
-        HOURS=$(( HOURS + 1 ))
-        AGO="hours ago."
-      done
-    }
+  if (( EXIT_CODE == 0 )); then idleMessage "$B_STOP"
+  else idleMessage "${B_CRASH} $EXIT_CODE"
   fi
 fi
