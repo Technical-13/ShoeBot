@@ -24,7 +24,7 @@ class Err extends Error {
    *
    * @param { string | Object< string, * > } msg - The error message or metadata object.
    *   If metadata is supplied without a message, the Error message is set to 'undefined'.
-   * @param { Object< string, * > } [ data = {} ] - Additional metadata or a previous error to include in the error history.
+   * @param { Object< string, * > } [ data = {} ] - Additional metadata, a previous error, or both to include in the error history.
    *   Existing botErr history is preserved, and the incoming data object may be mutated.
    *
    * @throws { Error } If neither a message nor metadata is provided.
@@ -36,7 +36,7 @@ class Err extends Error {
       msg = 'undefined';
     }
     super( msg );
-    let errHistory = [];
+    let errHistory = [], newBotErr = {};
     if ( data instanceof Error ) {
       if ( Array.isArray( data.errHistory ) && data.errHistory.length ) {
         errHistory = [ ...data.errHistory ];
@@ -45,7 +45,6 @@ class Err extends Error {
     }
     else if ( isPlainObject( data ) ) {
       if ( Object.values( data ).some( e => e instanceof Error ) ) {
-        let newBotErr = {};
         Object.entries( data ).forEach( ( [ key, entry ] ) => {
           if ( entry instanceof Error ) {
             if ( Array.isArray( entry.errHistory ) && entry.errHistory.length ) {
@@ -58,11 +57,10 @@ class Err extends Error {
             else { newBotErr[ key ] = entry; }
           }
         } );
-        data.botErr = newBotErr;
       }
-      else { data.botErr = { ...data }; }
+      else { newBotErr = { ...data }; }
     }
-    const thisErr = { botErr: data.botErr || {}, errMsg: msg, message: this.message ?? msg, name: this.name, stack: this.stack };
+    const thisErr = { botErr: newBotErr, errMsg: msg, message: this.message ?? msg, name: this.name, stack: this.stack };
     this.botErr = thisErr.botErr;
     errHistory.unshift( thisErr );
     this.errHistory = errHistory;
