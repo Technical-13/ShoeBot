@@ -1,4 +1,4 @@
-const buildPath = require( './Utilities/buildPath.js' );
+const buildPath = require( './buildPath.js' );
 const modData = buildPath( { ext: 'js', group: 'Utilities', name: 'parser', type: 'functions' } );
 
 module.exports = () => {
