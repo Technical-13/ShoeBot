@@ -34,9 +34,8 @@ module.exports = async () => {
       console.log( chalk.greenBright( 'Connected bot to MongoDB.' ) );
       bot.db.config = await getBotConfig();
     } ).catch( errConnect => {
-      console.log( chalk.bold.red( 'Failed to connect bot to MongoDB:\n%o' ), errConnect.message );
       errConnect.wasCaught = true;
-      throw new Err( errConnect.message, errConnect );
+      throw new Err( 'Failed to connect bot to MongoDB.', { mongooseConnect: errConnect, botErr: { wasCaught: true } } );
     } );
     bot.db.connection = mongoose.connection;
   }
@@ -44,6 +43,6 @@ module.exports = async () => {
     if ( !errObject.botErr.wasCaught ) {
       console.log( 'Uncaught error in %s:\n\t%s', chalk.hex( '#FFA500' ).bold( buildPath( modData ).path ), errObject.stack );
     }
-    throw new Err( errObject.message, errObject );
+    throw new Err( 'Failed to initialize database.', errObject );
   }
 }

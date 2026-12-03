@@ -92,7 +92,5 @@ require( z.initDB.path )().then( async () => {
   bot.discord = discord;//*/
 
 //  require( z.webDash.path )();
-} ).catch( errDB => {
-  console.error( chalk.redBright( 'Failed to initialize database in %s!' ), chalk.hex( '#FFA500' ).bold( modData.path ) );
-  throw new Err( 'Start aborted.', errDB );
-} );
+} )
+.catch( errDB => { throw new Err( 'Start aborted.', errDB ); } );
