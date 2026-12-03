@@ -6,8 +6,8 @@ const modData = buildPath( { ext: 'js', name: 'Err', type: 'functions' } );
  *
  * Accepts arrays and plain objects, excluding null, built-in object types, and instances of custom classes.
  *
- * @param {*} m - The value to evaluate.
- * @returns {boolean} Whether the value is an accepted metadata container.
+ * @param { * } m - The value to evaluate.
+ * @returns { boolean } Whether the value is an accepted metadata container.
  */
 const isMetadata = m => Array.isArray( m ) || ( m !== null && typeof m === 'object' && ( Object.getPrototypeOf( m ) === Object.prototype ) );
 
@@ -44,17 +44,26 @@ class Err extends Error {
       }
     }
     else if ( isPlainObject( data ) ) {
-      Object.entries( data ).forEach( ( [ key, entry ] ) => {
-        if ( key === 'botErr' ) { data.botErr = entry; }
-        else if ( entry instanceof Error ) {
-          if ( Array.isArray( entry.errHistory ) && entry.errHistory.length ) {
-            errHistory = [ ...entry.errHistory ];
-            delete entry.errHistory;
+      if ( Object.values( data ).some( e => e instanceof Error ) ) {
+        let newBotErr = {};
+        Object.entries( data ).forEach( ( [ key, entry ] ) => {
+          if ( entry instanceof Error ) {
+            if ( Array.isArray( entry.errHistory ) && entry.errHistory.length ) {
+              errHistory = [ ...entry.errHistory ];
+              delete entry.errHistory;
+            }
           }
-        }
-      } );
+          else {
+            if ( key === 'botErr' ) { newBotErr = { ...entry }; }
+            else { newBotErr[ key ] = entry; }
+          }
+        } );
+        data.botErr = newBotErr;
+      }
+      else { data.botErr = { ...data }; }
     }
-    const thisErr = { ...data, botErr: data.botErr || {}, errMsg: msg, message: data.message ?? msg, name: data.name, stack: data.stack };
+    const thisErr = { botErr: data.botErr || {}, errMsg: msg, message: this.message ?? msg, name: this.name, stack: this.stack };
+    this.botErr = thisErr.botErr;
     errHistory.unshift( thisErr );
     this.errHistory = errHistory;
   }
