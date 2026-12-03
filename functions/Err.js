@@ -1,4 +1,5 @@
-const buildPath = require( './Utilities/buildPath.js' );
+const utils = require( './functions/utils.js' )();
+const { buildPath, isPlainObject } = utils;
 const modData = buildPath( { ext: 'js', name: 'Err', type: 'functions' } );
 
 /** Determines whether a value is an accepted metadata container.
@@ -12,8 +13,8 @@ const isMetadata = m => Array.isArray( m ) || ( m !== null && typeof m === 'obje
 
 /** Custom Error subclass supporting additional metadata and error history.
  *
- * Additional metadata and error history are stored in the botErr property as an array.
- * Each entry preserves the metadata, message, name, and stack of an error in the chain.
+ * The errHistory property stores an array of error records, with the newest error first. Each record contains the metadata supplied for
+ * that error, its botErr metadata object, and its message, name, and stack. Existing history from previous Error instances is preserved.
  *
  * @class Err
  * @extends Error
@@ -36,13 +37,26 @@ class Err extends Error {
     }
     super( msg );
     let errHistory = [];
-    if ( Array.isArray( data.botErr ) && data.botErr.length ) {
-      errHistory = [ ...data.botErr ];
-      delete data.botErr;
+    if ( data instanceof Error ) {
+      if ( Array.isArray( data.errHistory ) && data.errHistory.length ) {
+        errHistory = [ ...data.errHistory ];
+        delete data.errHistory;
+      }
     }
-    const thisErr = { ...data, errMsg: msg, message: data.message ?? msg, name: data.name, stack: data.stack };
+    else if ( isPlainObject( data ) ) {
+      Object.entries( data ).forEach( ( [ key, entry ] ) => {
+        if ( key === 'botErr' ) { data.botErr = entry; }
+        else if ( entry instanceof Error ) {
+          if ( Array.isArray( entry.errHistory ) && entry.errHistory.length ) {
+            errHistory = [ ...entry.errHistory ];
+            delete entry.errHistory;
+          }
+        }
+      } );
+    }
+    const thisErr = { ...data, botErr: data.botErr || {}, errMsg: msg, message: data.message ?? msg, name: data.name, stack: data.stack };
     errHistory.unshift( thisErr );
-    this.botErr = errHistory;
+    this.errHistory = errHistory;
   }
 }
 
