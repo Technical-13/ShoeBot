@@ -25,7 +25,7 @@ const modData = { ext: 'js', file: 'buildPath.js', group: 'Utilities', name: 'bu
  * @returns { Object } An object containing the original configuration properties and the calculated or overridden values:
  *   - file: The calculated filename, unless overridden by objPath.file.
  *     - bFile: The calculated filename when file is overridden.
- *   - path: The calculated absolute path, unless overridden by objPath.path.
+ *   - path: The calculated absolute path, unless overridden by objPath.path when objPath.file already exists.
  *     - bPath: The validated calculated absolute path when path is overridden.
  *
  * @description
@@ -86,6 +86,6 @@ module.exports = ( objPath = {} ) => {
     res = root;
   }
   if ( objPath.file && objPath.file !== file ) { objPath.bFile = file; }
-  if ( objPath.path && objPath.path !== res ) { objPath.bPath = res; }
+  if ( objPath.bFile && objPath.path && objPath.path !== res ) { objPath.bPath = res; }
   return { file: file, path: res, ...objPath };
 };
