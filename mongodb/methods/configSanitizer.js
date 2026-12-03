@@ -34,16 +34,16 @@ const pick = ( data, fields ) => {
 const logError = ( reason, name ) => {
   switch ( reason ) {
     case 'notArrayPlatform' :
-      console.error( 'Platform data in %s was not an array for: %s', buildPath( modData ).path, name );
+      console.log( chalk.yellow( 'Platform data in %s was not an array for: %s' ), buildPath( modData ).path, name );
       break;
     case 'notObjectPersona' :
-      console.error( 'Persona data in %s was not an object.', buildPath( modData ).path );
+      console.log( chalk.yellow( 'Persona data in %s was not an object.' ), buildPath( modData ).path );
       break;
     case 'notObjectPlatforms' :
-      console.error( 'Platforms data in %s was not an object.', buildPath( modData ).path );
+      console.log( chalk.yellow( 'Platforms data in %s was not an object.' ), buildPath( modData ).path );
       break;
     case 'unknown' :
-      console.error( 'Unknown platform detected in %s: %s', buildPath( modData ).path, name );
+      console.log( chalk.yellow( 'Unknown platform detected in %s: %s' ), buildPath( modData ).path, name );
       break;
   }
 };

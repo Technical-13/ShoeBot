@@ -47,7 +47,7 @@ module.exports = () => {
     };
   }
   catch ( builderError ) {
-    console.error( 'Failed to %s: %o', buildPath( modData ).path, builderError );
+    console.log( chalk.brightRed( 'Failed to %s:\n%o' ), buildPath( modData ).path, builderError );
     return {
       _id: 'Error',
       Backup: {

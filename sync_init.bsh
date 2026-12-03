@@ -113,12 +113,14 @@ if [[ "$START_BOT" == "true" ]]; then
   echo "Starting bot…"
   printf "\n## **Starting bot**:\n" >> bash-log.md
   if [[ -f index.js ]]; then
-    FORCE_COLOR=1 node index.js > bot-exit.ansi 2>&1
+    FORCE_COLOR=1 node index.js > bot-exit.ansi 2>
     EXIT_CODE=$?
     sed -E "s/\x1B\[[0-9;]*m//g" bot-exit.ansi > bot-exit.log
-    if (( EXIT_CODE == 0 )); then idleMessage "The bot has stopped"
+    if (( EXIT_CODE == 0 )); then
+      rm bot-exit.ansi &&
+      idleMessage "The bot has stopped"
     else
-      cat bot-exit.ansi
+      cat bot-exit.ansi &&
       rm bot-exit.ansi
       idleMessage "The bot crashed with exit code $EXIT_CODE"
     fi

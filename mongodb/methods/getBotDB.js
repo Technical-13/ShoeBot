@@ -50,7 +50,7 @@ module.exports = async () => {
   try {
     const botIDs = await botConfig.distinct( '_id' );
     if ( botIDs.length > limit ) {
-      console.warn( 'Warning: The BotConfig DB Table exceeds the expected limit of %s entries: %o\nPlease either remove %s entr%s from the table or increase the `dbData.limit` in `config.json` to `"limit": %d,`.', chalk.bold( limit ), botIDs, ( botIDs.length - limit ), ( botIDs.length - limit === 1 ? 'y' : 'ies' ), botIDs.length );
+      console.log( chalk.yellow( 'Warning: The BotConfig DB Table exceeds the expected limit of %s entries: %o\nPlease either remove %s entr%s from the table or increase the `dbData.limit` in `config.json` to `"limit": %d,`.' ), chalk.bold( limit ), botIDs, ( botIDs.length - limit ), ( botIDs.length - limit === 1 ? 'y' : 'ies' ), botIDs.length );
     }
     if ( botIDs.indexOf( load ) !== -1 ) { return await updateBotConfig( load, botIDs ); }
     const likeIDs = [];
@@ -59,17 +59,17 @@ module.exports = async () => {
       throw new Err( 'No exact match for `' + load + '` and too many case insensitive similar matches. Aborting initialization.', { botIDs: botIDs, likeIDs: likeIDs } );
     }
     if ( likeIDs.length === 1 && !loadForcedCreate ) {
-      console.warn( 'Loading `%s` in lieu of `%s`.\nPlease check `config.json` `dbData.load` and fix it or…\n…if you intentionally want two DB entries with only a case difference, change:\n\t`"load": "%s",`\nto:\n\t`"load": "%s", "loadForcedCreate": true,`', likeIDs[ 0 ], load, load, load );
+      console.log( chalk.yellow( 'Loading `%s` in lieu of `%s`.\nPlease check `config.json` `dbData.load` and fix it or…\n…if you intentionally want two DB entries with only a case difference, change:\n\t`"load": "%s",`\nto:\n\t`"load": "%s", "loadForcedCreate": true,`' ), likeIDs[ 0 ], load, load, load );
       return await updateBotConfig( likeIDs[ 0 ], botIDs );
     }
     if ( botIDs.length === limit ) {
-      console.warn( 'Notice: Creating this %s entry in the BotConfig DB Table exceeds the expected limit of %s entries: %o\nPlease either remove an entry from the table or increase the `dbData.limit` in `config.json` to `"limit": %d,`.', chalk.bold( load ), chalk.bold( limit ), botIDs, ( limit + 1 ) );
+      console.log( chalk.yellow( 'Notice: Creating this %s entry in the BotConfig DB Table exceeds the expected limit of %s entries: %o\nPlease either remove an entry from the table or increase the `dbData.limit` in `config.json` to `"limit": %d,`.'), chalk.bold( load ), chalk.bold( limit ), botIDs, ( limit + 1 ) );
     }
     console.log( 'Initializing bot "load: %s" in database...', load );
     return await createBotDB( newBotConfig );
   }
   catch ( errObject ) {
-    console.error( 'Uncaught error in %s:\n\t%s', chalk.hex( '#FFA500' ).bold( buildPath( modData ) ), errObject.stack );
+    console.log( chalk.redBright( 'Uncaught error in %s:\n\t%s' ), chalk.hex( '#FFA500' ).bold( buildPath( modData ) ), errObject.stack );
     throw new Err( 'Unable to initialize bot database.', errObject );
   }
 };

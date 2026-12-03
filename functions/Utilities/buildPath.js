@@ -56,9 +56,9 @@ module.exports = ( objPath = {} ) => {
   if ( typeof group === 'string' ) { pathBuilder.push( group ); }
   if ( Array.isArray( group ) || Array.isArray( groups ) ) {
     const groupW = [ ...( Array.isArray( group ) ? group : [] ), ...( Array.isArray( groups ) ? groups : [] ) ];
-    if ( groupW.length === 0 ) { console.warn( 'Empty array received in %o: %o', modData, objPath ); }
+    if ( groupW.length === 0 ) { console.log( chalk.redBright( 'Empty array received in %o:\n%o' ), modData, objPath ); }
     else {
-      if ( groupW.length === 1 ) { console.info( 'Single item array received in %o: %o', modData, objPath ); }
+      if ( groupW.length === 1 ) { console.info( 'Single item array received in %o:\n%o', modData, objPath ); }
       groupW.forEach( ( g, i ) => {
         if ( typeof g === 'string' ) { groupW[ i ] = g; }
         else if ( Number.isFinite( g ) ) { groupW[ i ] = String( g ); }
@@ -75,14 +75,20 @@ module.exports = ( objPath = {} ) => {
   const dateiname = typeof name === 'string' ? name : '';
   const dateiendung = typeof ext === 'string' ? '.' + ext : '';
   if ( !isNamelessExtHiddenFilename && !dateiname && dateiendung ) {
-    console.warn( '%sension provided without file%s creating a pseudo hidden filename of "%s" - please check your code.', chalk.bold( 'ext' ), chalk.bold( 'name' ), dateiendung );
+    console.log(
+      chalk.redBright( '%sension provided without file%s creating a pseudo hidden filename of "%s" - please check your code.' ),
+      chalk.bold( 'ext' ), chalk.bold( 'name' ), dateiendung
+    );
   }
   const file = dateiname + dateiendung || null;
   pathBuilder.push( file );
   let res = path.resolve( root, pathBuilder.filter( e => !!e ).join( '/' ) );
   const relative = path.relative( root, res );
   if ( relative === '..' || relative.startsWith( '..' + path.sep ) || path.isAbsolute( relative ) ) {
-    console.warn( '%s is returning the root path because parameters resulted in an invalid path: %o', modData.path, { bFile: file, bPath: res, ...objPath } );
+    console.log(
+      chalk.redBright( '%s is returning the root path because parameters resulted in an invalid path:\n%o' ),
+      modData.path, { bFile: file, bPath: res, ...objPath }
+    );
     res = root;
   }
   if ( objPath.file && objPath.file !== file ) { objPath.bFile = file; }

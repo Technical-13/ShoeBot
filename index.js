@@ -65,7 +65,7 @@ const getDatabaseVersions = ( group ) => {
       let newDate = new Date( value );
       if ( Number.isNaN( newDate.getTime() ) ) {
         newDate = new Date( 0 );
-        console.error( 'config.dbData.ver.%s value of `%o` could not be coerced into a valid Date.\n\tDefaulting to %o', key, value, newDate );
+        console.log( chalk.redBright( 'config.dbData.ver.%s value of `%o` could not be coerced into a valid Date.\n\tDefaulting to %o' ), key, value, newDate );
       }
       config.dbData.ver[ key ] = newDate;
     }
@@ -79,20 +79,20 @@ getDatabaseVersions( config.dbData.ver );
 // Personas.forEach( ego => { if ( ego.enabled ) { iDiscoBots.push( ego.idn ); } } );
 
 require( z.initDB.path )().then( async () => {
-  console.log( '%s', chalk.hex( '#00DD00' ).bold( 'Database initialization sequence completed successfully.' ) );
+  console.log( chalk.hex( '#00DD00' ).bold( 'Database initialization sequence completed successfully.' ) );
 
 /*  const discord = {};
   for ( const sEgo of iDiscoBots ) {
     const persona = Personas.find( p => p.idn === sEgo );
     discord[ sEgo ] = await dClient( persona );
     if ( !discord[ sEgo ] ) {
-      console.error( '%s %s', chalk.hex( '#CC0000' )( 'Failed to initialize Discord client:' ), chalk.hex( '#FF5555' ).bold( persona.botName ) );
+      console.log( '%s %s', chalk.hex( '#CC0000' )( 'Failed to initialize Discord client:' ), chalk.hex( '#FF5555' ).bold( persona.botName ) );
     }
   }
   bot.discord = discord;//*/
 
 //  require( z.webDash.path )();
 } ).catch( errDB => {
-  console.error( 'Failed to initialize database in %s:\n\t%o', chalk.hex( '#FFA500' ).bold( modData.path ), errDB );
+  console.log( chalk.redBright( 'Failed to initialize database in %s:\n\t%o' ), chalk.hex( '#FFA500' ).bold( modData.path ), errDB );
   throw new Error( 'Start aborted.' );
 } );

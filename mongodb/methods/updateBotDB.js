@@ -38,7 +38,7 @@ module.exports = ( curr, result, botIDs ) => {
     return result;
   }
   catch ( updaterError ) {
-    console.error( 'Failed to %s: %o', buildPath( modData ).path, updaterError );
+    console.log( chalk.brightRed( 'Failed to %s:\n%o' ), buildPath( modData ).path, updaterError );
     return { _id: 'Error-' + ( botIDs.filter( id => id.startsWith( 'Error' ) ) ).length + 1, Backup: { Config: {
       CachedString: JSON.stringify( { stack: updaterError.stack, string: updaterError.toString(), } ),
       LastModifiedAt: new Date(), }, },  Name: 'Failed Default Database Build', Verbosity: 5, Version: new Date(),
