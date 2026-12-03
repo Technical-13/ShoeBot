@@ -1,4 +1,4 @@
-const utils = require( './functions/utils.js' )();
+const utils = require( './utils.js' )();
 const { buildPath, isPlainObject } = utils;
 const modData = buildPath( { ext: 'js', name: 'Err', type: 'functions' } );
 
