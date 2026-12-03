@@ -46,7 +46,7 @@ while (( $# > 0 )); do
 done
 
 printf "Startup Process Initiated…\n" &&
-printf "# **Startup Process Initiated**:" > bash-log.md
+printf "# **Startup Process Initiated**:\n" > bash-log.md
 
 if [[ "$DO_UPDATE" == "true" ]]; then
   echo "Starting updates…"
@@ -113,11 +113,13 @@ if [[ "$START_BOT" == "true" ]]; then
   echo "Starting bot…"
   printf "\n## **Starting bot**:\n" >> bash-log.md
   if [[ -f index.js ]]; then
-    FORCE_COLOR=1 node index.js > bot-exit.log 2>&1
+    FORCE_COLOR=1 node index.js > bot-exit.ansi 2>&1
     EXIT_CODE=$?
+    sed -E "s/\x1B\[[0-9;]*m//g" bot-exit.ansi > bot-exit.log
     if (( EXIT_CODE == 0 )); then idleMessage "The bot has stopped"
     else
-      cat bot-exit.log
+      cat bot-exit.ansi
+      rm bot-exit.ansi
       idleMessage "The bot crashed with exit code $EXIT_CODE"
     fi
   else
