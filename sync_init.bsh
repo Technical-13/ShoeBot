@@ -46,14 +46,14 @@ while (( $# > 0 )); do
 done
 
 printf "Startup Process Initiated…\n" &&
-printf "\n# **Startup Process Initiated**:\n" > bash-log.md
+printf "# **Startup Process Initiated**:" > bash-log.md
 
 if [[ "$DO_UPDATE" == "true" ]]; then
   echo "Starting updates…"
-  printf "\n## **Starting updates**:\n" >> bash-log.md
+  printf "## **Starting updates**:\n" >> bash-log.md
 
   echo "Processing 'git pull'…"
-  printf "\n### **Processing 'git pull'**:\n" >> bash-log.md
+  printf "### **Processing 'git pull'**:\n" >> bash-log.md
   if [[ -d .git ]]; then
     git pull >> bash-log.md 2>&1 &&
     printf "\t…'git pull' completed.\n" &&
@@ -68,12 +68,12 @@ if [[ "$DO_UPDATE" == "true" ]]; then
   printf "\n### **Processing npm updates from 'package.json'**:\n" >> bash-log.md
   if [[ -f package.json ]]; then
     printf "\t…'npm install --no-fund --no-audit' started:\n"
-    printf "\n#### **npm install**:\n" >> bash-log.md &&
+    printf "#### **npm install**:" >> bash-log.md &&
     npm install --no-fund --no-audit >> bash-log.md 2>&1 &&
     printf "\t\t…'npm install --no-fund --no-audit' completed.\n" &&
     printf "…npm install completed.\n" >> bash-log.md &&
     printf "\t…'npm prune --no-fund --no-audit' started:\n" &&
-    printf "\n#### **npm prune**:\n" >> bash-log.md &&
+    printf "\n#### **npm prune**:" >> bash-log.md &&
     npm prune --no-fund --no-audit >> bash-log.md 2>&1 &&
     printf "\t\t…'npm prune --no-fund --no-audit' completed.\n" &&
     printf "…npm prune completed.\n" >> bash-log.md ||
