@@ -57,7 +57,7 @@ const bot = {
 };
 bot.events.setMaxListeners( bot.config.maxEvents ?? 10 );
 module.exports = bot;
-const { chalk, config, env, z } = bot;
+const { chalk, config, env, Err, z } = bot;
 const getDatabaseVersions = ( group ) => {
   Object.entries( group ).forEach( ( [ key, value ] ) => {
     if ( isPlainObject( value ) ) { getDatabaseVersions( value ); }
@@ -93,6 +93,6 @@ require( z.initDB.path )().then( async () => {
 
 //  require( z.webDash.path )();
 } ).catch( errDB => {
-  console.log( chalk.redBright( 'Failed to initialize database in %s:\n\t%o' ), chalk.hex( '#FFA500' ).bold( modData.path ), errDB );
-  throw new Error( 'Start aborted.' );
+  console.error( chalk.redBright( 'Failed to initialize database in %s!' ), chalk.hex( '#FFA500' ).bold( modData.path ) );
+  throw new Err( 'Start aborted.', errDB );
 } );
