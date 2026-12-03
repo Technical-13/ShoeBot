@@ -58,15 +58,18 @@ const bot = {
 bot.events.setMaxListeners( bot.config.maxEvents ?? 10 );
 module.exports = bot;
 const { chalk, config, env, z } = bot;
-Object.entries( config.dbData.ver ).forEach( ( [ key, value ] ) => {
-  let newDate = new Date( value );
-  if ( Number.isNaN( newDate.getTime() ) ) {
-    newDate = new Date( 0 );
-    console.error( 'config.dbData.ver.%s value of `%o` could not be coerced into a valid Date.\n\tDefaulting to %o', key, value, newDate );
-  }
-  config.dbData.ver[ key ] = newDate;
-} );
-
+const getDatabaseVersions = ( group ) => {
+  Object.entries( group ).forEach( ( [ key, value ] ) => {
+    if ( isPlainObject( value ) { getDatabaseVersions( value ); }
+    let newDate = new Date( value );
+    if ( Number.isNaN( newDate.getTime() ) ) {
+      newDate = new Date( 0 );
+      console.error( 'config.dbData.ver.%s value of `%o` could not be coerced into a valid Date.\n\tDefaulting to %o', key, value, newDate );
+    }
+    config.dbData.ver[ key ] = newDate;
+  } );
+}
+getDatabaseVersions( config.dbData.ver );
 
 // const dClient = require( z.discord.path );
 // const iDiscoBots = [ config.idn ];

@@ -4,10 +4,10 @@
     "load": "AlphaBot",
     "ver": {
       "BotConfig": "2026-11-20T13:57:40.355Z",
-      "ErrorLog": "TBD",
+      "ErrorLog": "1970-01-01T00:00:00.000Z",
       "Platforms": {
-        "Discord" : { "DiscordGuild": "TBD", "DiscordUser": "TBD" },
-        "GitHub" : { "GitHubCore": "TBD" }
+        "Discord" : { "DiscordGuild": "1970-01-01T00:00:00.000Z", "DiscordUser": "1970-01-01T00:00:00.000Z" },
+        "GitHub" : { "GitHubCore": "1970-01-01T00:00:00.000Z" }
       }
     }
   },

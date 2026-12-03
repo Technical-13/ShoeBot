@@ -1,7 +1,7 @@
 const modData = { ext: 'js', name: 'Snowflake', platform: 'mongodb', type: 'types' };
 const mongoose = require( 'mongoose' );
 const path = require( 'path' );
-const bot = require( '../..' );
+const bot = require( process.cwd() );
 const { chalk, z } = bot;
 const PF = require( z.json + '/snowflakeEpochs.json' );
 const isPlainObject = obj => obj !== null && typeof obj === 'object' && Object.getPrototypeOf( obj ) === Object.prototype;
