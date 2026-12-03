@@ -38,8 +38,8 @@ class Err extends Error {
       msg = 'undefined';
     }
     super( msg );
-    data.message = msg;
     this.botErr = data;
+    data.message = msg;
   }
 }
 
