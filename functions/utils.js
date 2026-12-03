@@ -1,3 +1,4 @@
+const chalk = require( 'chalk' );
 const buildPath = require( './Utilities/buildPath.js' );
 const modData = { ext: 'js', name: 'utils', type: 'functions' };
 

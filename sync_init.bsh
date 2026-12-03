@@ -112,14 +112,40 @@ fi
 if [[ "$START_BOT" == "true" ]]; then
   echo "Starting bot…"
   printf "\n## **Starting bot**:\n" >> bash-log.md
+  if [[ -f bot-exit.ansi ]] || [[ -f bot-exit.log ]]; then
+    printf "\t…backing up previous log file\n"
+    printf "\n### **Backing up previous log file**:\n" >> bash-log.md
+    if [[ -f bot-exit.log ]]; then
+      bot-exit.log > bot-exit.bak
+    elif [[ -f bot-exit.ansi ]]; then
+      sed -E "s/\x1B\[[0-9;]*m//g" bot-exit.ansi > bot-exit.bak
+    fi
+    if [[ -f bot-exit.bak ]]; then
+      printf "\t…previous log file saved to: 'bot-exit.bak'\n"
+      printf "…previous log file saved to: 'bot-exit.bak'\n" >> bash-log.md
+      if [[ -f bot-exit.log ]]; then
+        rm bot-exit.log
+        printf "\t…previous 'bot-exit.log' cleared.\n"
+        printf "…previous 'bot-exit.log' cleared.\n" >> bash-log.md
+      fi
+      if [[ -f bot-exit.ansi ]]; then
+        rm bot-exit.ansi
+        printf "\t…previous 'bot-exit.ansi' cleared.\n"
+        printf "…previous 'bot-exit.ansi' cleared.\n" >> bash-log.md
+      fi
+    fi
+  fi
   if [[ -f index.js ]]; then
-    FORCE_COLOR=1 node index.js > bot-exit.ansi 2>
+    FORCE_COLOR=1 node index.js 2> bot-exit.ansi
     EXIT_CODE=$?
     sed -E "s/\x1B\[[0-9;]*m//g" bot-exit.ansi > bot-exit.log
+    bot-exit.log >> bash-log.md
     if (( EXIT_CODE == 0 )); then
-      rm bot-exit.ansi &&
+      printf "…bot process completed.\n" >> bash-log.md
+      rm bot-exit.ansi
       idleMessage "The bot has stopped"
     else
+      printf "…bot crashed with exit code $EXIT_CODE.\n" >> bash-log.md
       cat bot-exit.ansi &&
       rm bot-exit.ansi
       idleMessage "The bot crashed with exit code $EXIT_CODE"
