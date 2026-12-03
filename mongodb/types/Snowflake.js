@@ -3,7 +3,7 @@ const mongoose = require( 'mongoose' );
 const path = require( 'path' );
 const bot = require( process.cwd() );
 const { chalk, z } = bot;
-const PF = require( z.json + '/snowflakeEpochs.json' );
+const PF = require( z.json.path + '/snowflakeEpochs.json' );
 const isPlainObject = obj => obj !== null && typeof obj === 'object' && Object.getPrototypeOf( obj ) === Object.prototype;
 
 class Snowflake extends mongoose.SchemaType {
