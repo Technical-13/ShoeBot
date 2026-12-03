@@ -93,6 +93,6 @@ require( z.initDB.path )().then( async () => {
 
 //  require( z.webDash.path )();
 } ).catch( errDB => {
-  console.error( 'Failed to initialize database in %s: %o', chalk.hex( '#FFA500' ).bold( modData.path ), errDB );
+  console.error( 'Failed to initialize database in %s:\n\t%o', chalk.hex( '#FFA500' ).bold( modData.path ), errDB );
   throw new Error( 'Start aborted.' );
 } );

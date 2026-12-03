@@ -26,7 +26,7 @@ const getBotConfig = require( z.methods.getBotConfig.path );
 module.exports = async () => {
   try {
     if ( !env.mongodb ) {
-      console.error( chalk.bold.redBright( 'mongodb authentication credential string missing from .env file.  Please add it and try again.' ) );
+      console.error( '%s  Please add it and try again.', chalk.bold.redBright( 'mongodb authentication credential string missing from .env file.' ) );
       throw new Err( 'MongoDB authentication credentials missing.', { wasCaught: true } );
     }
     bot.db = { config: {}, connection: {} };
@@ -41,7 +41,7 @@ module.exports = async () => {
     bot.db.connection = mongoose.connection;
   }
   catch ( errObject ) {
-    if ( !errObject.wasCaught ) {
+    if ( !errObject.botErr.wasCaught ) {
       console.error( 'Uncaught error in %s:\n\t%s', chalk.hex( '#FFA500' ).bold( buildPath( modData ).path ), errObject.stack );
     }
     throw errObject;
