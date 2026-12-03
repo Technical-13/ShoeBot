@@ -1,4 +1,4 @@
-const buildPath = require( './Utilities/buildPath.js' );
+const buildPath = require( './buildPath.js' );
 const modData = { ext: 'js', group: 'Utilities', name: 'getInternationalizations', type: 'functions' };
 
 module.exports = () => {
