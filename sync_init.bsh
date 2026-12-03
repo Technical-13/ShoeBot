@@ -2,10 +2,23 @@ DO_UPDATE=true
 GET_JSON=false
 START_BOT=true
 
+AGO="hour ago."
+STOP="Press STOP to kill server."
+
+idleMessage() {
+  printf "\n…$1. ${STOP}\n"; HOURS=1; while true; do
+    sleep 3600
+    echo "…$1 ${HOURS} ${AGO}"
+    if (( HOURS % 6 == 0 )); then echo "${STOP}"; fi
+    HOURS=$(( HOURS + 1 ))
+    AGO="hours ago."
+  done
+}
+
 defaultState() { if [[ "$1" == "true" ]]; then echo "enabled"; else echo "disabled"; fi }
 printf -v OPT_UPDATE "\n\t* -±update (en|dis)able the update sequence (default: %s)" "$(defaultState "$DO_UPDATE")"
-printf -v OPT_JSON "\n\t* -±json (en|dis)able audit.json creation (default: %s)" "$(defaultState defaultState "$GET_JSON")"
-printf -v OPT_START "\n\t* -±start (en|dis)able the bot start sequence (default: %s)" "$(defaultState defaultState "$START_BOT")"
+printf -v OPT_JSON "\n\t* -±json (en|dis)able audit.json creation (default: %s)" "$(defaultState "$GET_JSON")"
+printf -v OPT_START "\n\t* -±start (en|dis)able the bot start sequence (default: %s)" "$(defaultState "$START_BOT")"
 
 printf -v HELP_OPTIONS "%b%b%b" "$OPT_UPDATE" "$OPT_JSON" "$OPT_START"
 
@@ -26,24 +39,11 @@ while (( $# > 0 )); do
     --json) changeState "GET_JSON" "$GET_JSON" false "$1" ;;
     -+start) changeState "START_BOT" "$START_BOT" true "$1" ;;
     --start) changeState "START_BOT" "$START_BOT" false "$1" ;;
-    -help|--help) printf "%b" "Options:${HELP_OPTIONS}"; exit 0 ;;
-    *) echo "Unknown argument: $1"; exit 1 ;;
+    -help|--help) printf "%b" "Options:${HELP_OPTIONS}"; idleMessage "Paused for readability" ;;
+    *) idleMessage "Command line passed an unknown argument of '$1'" ;;
   esac
   shift
 done
-
-AGO="hour ago."
-STOP="Press STOP to kill server."
-
-idleMessage() {
-  printf "\n…$1. ${STOP}\n"; HOURS=1; while true; do
-    sleep 3600
-    echo "…$1 ${HOURS} ${AGO}"
-    if (( HOURS % 6 == 0 )); then echo "${STOP}"; fi
-    HOURS=$(( HOURS + 1 ))
-    AGO="hours ago."
-  done
-}
 
 printf "Startup Process Initiated…\n" &&
 printf "\n# **Startup Process Initiated**:\n" > bash-log.md
