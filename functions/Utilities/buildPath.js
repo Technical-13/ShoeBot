@@ -87,5 +87,6 @@ module.exports = ( objPath = {} ) => {
   }
   if ( objPath.file && objPath.file !== file ) { objPath.bFile = file; }
   if ( objPath.bFile && objPath.path && objPath.path !== res ) { objPath.bPath = res; }
+  else if ( objPath.path && objPath.path !== res ) { objPath.path = res; }
   return { file: file, path: res, ...objPath };
 };
