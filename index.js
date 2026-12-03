@@ -21,7 +21,7 @@
 require( 'dotenv' ).config();
 const fs = require( 'fs' );
 const utils = require( './functions/utils.js' )();
-const { buildPath } = utils;
+const { buildPath, isPlainObject } = utils;
 const modData = buildPath( { ext: 'js', name: 'index' } );
 const zettel = {
 //  bbeg: buildPath( { ext: 'js', name: 'errorHandler', type: 'functions' } ),
