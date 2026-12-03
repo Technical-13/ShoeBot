@@ -356,8 +356,13 @@ const platforms = data => {
  */
 const platform = ( name, data ) => {
   if ( !Array.isArray( data ) ) { logError( 'notArrayPlatform', name ); return []; }
+/* TEMPORARY - THESE ARE KNOWN, JUST NOT READY //*/
+  const tbdPlatforms = [ 'Facebook', 'GitHub', 'IRC', 'MediaWiki', 'TwitterX', 'XenForo' ];// TEMPORARY - THESE ARE KNOWN, JUST NOT READY
+  if ( tbdPlatforms.indexOf( name ) !== -1 ) { name = 'TBD'; }// TEMPORARY - THESE ARE KNOWN, JUST NOT READY
+/* TEMPORARY - THESE ARE KNOWN, JUST NOT READY //*/
   switch ( name ) {
     case 'Discord': return discord( data );
+    case 'TBD': return [];// TEMPORARY - BELOW PLATFORMS ARE KNOWN, JUST NOT READY
     // case 'Facebook': return facebook( data );
     // case 'GitHub': return github( data );
     // case 'IRC': return irc( data );
