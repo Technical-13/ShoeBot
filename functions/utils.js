@@ -25,6 +25,7 @@ module.exports = () => {
     duration: buildPath( { ...basePath, name: 'duration' } ).path,
     i18n: buildPath( { ...basePath, name: 'getInternationalizations' } ).path,
     parser: buildPath( { ...basePath, name: 'parser' } ).path,
+    utils: buildPath( modData ).path,
   };
   return {
     asBoolean: value => {
@@ -40,7 +41,7 @@ module.exports = () => {
     getJSON: value => {
       try { return require( value ); }
       catch ( fileError ) {
-        console.error( 'Missing or invalid %s file: %o', value, fileError );
+        console.error( '%s:getJSON() failed to get a valid %s file:\n\t%o'. modPaths.utils, value, fileError );
         return {};
       }
     },
