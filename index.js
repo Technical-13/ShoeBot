@@ -57,7 +57,7 @@ const bot = {
 };
 bot.events.setMaxListeners( bot.config.maxEvents ?? 10 );
 module.exports = bot;
-const { chalk, config, env, fs, z } = bot;
+const { chalk, config, env, z } = bot;
 Object.entries( config.dbData.ver ).forEach( ( [ key, value ] ) => {
   let newDate = new Date( value );
   if ( Number.isNaN( newDate.getTime() ) ) {

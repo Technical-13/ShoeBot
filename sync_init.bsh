@@ -113,10 +113,13 @@ if [[ "$START_BOT" == "true" ]]; then
   echo "Starting bot…"
   printf "\n## **Starting bot**:\n" >> bash-log.md
   if [[ -f index.js ]]; then
+    : > bot-exit.log
     node index.js >> bot-exit.log 2>&1
     EXIT_CODE=$?
     if (( EXIT_CODE == 0 )); then idleMessage "The bot has stopped"
-    else idleMessage "The bot crashed with exit code $EXIT_CODE"
+    else
+      cat bot-exit.log
+      idleMessage "The bot crashed with exit code $EXIT_CODE"
     fi
   else
     printf "\t…skipped starting bot because 'index.js' is missing.\n"
