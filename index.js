@@ -60,7 +60,7 @@ module.exports = bot;
 const { chalk, config, env, z } = bot;
 const getDatabaseVersions = ( group ) => {
   Object.entries( group ).forEach( ( [ key, value ] ) => {
-    if ( isPlainObject( value ) { getDatabaseVersions( value ); }
+    if ( isPlainObject( value ) ) { getDatabaseVersions( value ); }
     let newDate = new Date( value );
     if ( Number.isNaN( newDate.getTime() ) ) {
       newDate = new Date( 0 );
