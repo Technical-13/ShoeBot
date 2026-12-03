@@ -116,7 +116,7 @@ if [[ "$START_BOT" == "true" ]]; then
     printf "\t…backing up previous log file\n"
     printf "\n### **Backing up previous log file**:\n" >> bash-log.md
     if [[ -f bot-exit.log ]]; then
-      bot-exit.log > bot-exit.bak
+      cat bot-exit.log > bot-exit.bak
     elif [[ -f bot-exit.ansi ]]; then
       sed -E "s/\x1B\[[0-9;]*m//g" bot-exit.ansi > bot-exit.bak
     fi
@@ -139,7 +139,7 @@ if [[ "$START_BOT" == "true" ]]; then
     FORCE_COLOR=1 node index.js 2> bot-exit.ansi
     EXIT_CODE=$?
     sed -E "s/\x1B\[[0-9;]*m//g" bot-exit.ansi > bot-exit.log
-    bot-exit.log >> bash-log.md
+    cat bot-exit.log >> bash-log.md
     if (( EXIT_CODE == 0 )); then
       printf "…bot process completed.\n" >> bash-log.md
       rm bot-exit.ansi
