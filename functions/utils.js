@@ -41,7 +41,7 @@ module.exports = () => {
     getJSON: value => {
       try { return require( value ); }
       catch ( fileError ) {
-        console.error( '%s:getJSON() failed to get a valid %s file:\n\t%o'. modPaths.utils, value, fileError );
+        console.error( '%s:getJSON() failed to get a valid %s file:\n\t%o', modPaths.utils, value, fileError );
         return {};
       }
     },
