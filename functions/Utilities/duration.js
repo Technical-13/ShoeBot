@@ -1,6 +1,5 @@
-const bot = require( '..' );
-const { buildPath } = bot;
-const modData = buildPath( { name: 'duration', type: 'functions' } );
+const buildPath = require( './buildPath.js' );
+const modData = buildPath( { ext: 'js', group: 'Utilities', name: 'duration', type: 'functions' } );
 
 /**
  * Formats a duration in milliseconds into a human-readable, natural-language string.
