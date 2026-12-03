@@ -13,7 +13,7 @@ const modData = { ext: 'js', name: 'utils', type: 'functions' };
  *   buildPath: Function,
  *   duration: Function,
  *   getJSON: Function,
- *   i18n: Function,
+ *   i18n: Object< Function >,
  *   isPlainObject: Function,
  *   parser: Function
  * } } An object containing the loaded utility modules.
@@ -44,7 +44,7 @@ module.exports = () => {
         return {};
       }
     },
-    i18n: require( modPaths.i18n ),
+    i18n: require( modPaths.i18n )(),
     isPlainObject: value => {
       if ( value === null || typeof value !== 'object' ) { return false; }
       const proto = Object.getPrototypeOf( value );
