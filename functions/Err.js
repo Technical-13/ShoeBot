@@ -77,25 +77,18 @@ class Err extends Error {
     let errHistory = [];
     if ( data instanceof Error ) { errHistory = getHistory( data ); }
     else if ( isPlainObject( data ) ) {
+      if ( !this.errBot ) { this.errBot = {}; }
       if ( Object.values( data ).some( e => e instanceof Error ) ) {
         Object.entries( data ).forEach( ( [ key, entry ] ) => {
           if ( key === 'caughtErr' && entry instanceof Error ) { errHistory = getHistory( entry ); }
-          else if ( key === 'errBot' && isPlainObject( entry ) ) {
-            if ( !this.errBot ) { this.errBot = {}; }
-            this.errBot = { ...this.errBot, ...entry };
-          }
-          else {
-            if ( !this.errBot ) { this.errBot = {}; }
-            this.errBot[ key ] = entry;
-          }
+          else if ( key === 'errBot' && isPlainObject( entry ) ) { this.errBot = { ...this.errBot, ...entry }; }
+          else { this.errBot[ key ] = entry; }
         } );
       }
-      else {
-        if ( !this.errBot ) { this.errBot = {}; }
-        this.errBot = { ...data };
-      }
+      else { this.errBot = { ...data }; }
     }
-    const thisErr = { errType: ( this instanceof Err ? 'Err' : this.name ), message: message, name: this.name, stack: this.stack };
+    const thisErr = { message: message, name: this.name, stack: this.stack };
+    if ( Object.keys( this.errBot ).length ) { thisErr.errBot = this.errBot; }
     errHistory.unshift( thisErr );
     this.errHistory = errHistory;
   }
