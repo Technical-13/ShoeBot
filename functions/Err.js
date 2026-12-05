@@ -95,7 +95,7 @@ class Err extends Error {
         this.errBot = { ...data };
       }
     }
-    const thisErr = { errType: ( caughtErr instanceof Err ? 'Err' : this.name ), message: message, name: this.name, stack: this.stack };
+    const thisErr = { errType: ( this instanceof Err ? 'Err' : this.name ), message: message, name: this.name, stack: this.stack };
     errHistory.unshift( thisErr );
     this.errHistory = errHistory;
   }
