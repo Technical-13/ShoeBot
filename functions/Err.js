@@ -88,7 +88,7 @@ class Err extends Error {
       else { this.errBot = { ...data }; }
     }
     const thisErr = { message: message, name: this.name, stack: this.stack };
-    if ( Object.keys( this.errBot ).length ) { thisErr.errBot = this.errBot; }
+    if ( this.errBot && Object.keys( this.errBot ).length ) { thisErr.errBot = this.errBot; }
     errHistory.unshift( thisErr );
     this.errHistory = errHistory;
   }
