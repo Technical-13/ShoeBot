@@ -39,6 +39,7 @@ const getHistory = caughtErr => {
   if ( Array.isArray( caughtErr.errHistory ) ) {
     hist = [ ...caughtErr.errHistory ];
     if ( !( caughtErr instanceof Err ) ) {
+      caughtErr.errType = caughtErr.name;
       delete caughtErr.errHistory;
       hist.unshift( getRawErr( caughtErr ) );
     }
@@ -67,26 +68,34 @@ class Err extends Error {
  * @throws { Error } If neither a message nor metadata is provided.
  */
   constructor( message, data = {} ) {
-    if ( arguments.length === 0 ) { throw new Error( 'ERROR! "' + modData.path + '" requires a {string} message or {Object} metadata.' ); }
+    if ( arguments.length === 0 ) { throw new Error( 'ERROR! "' + modData.path + '" requires a message {string} or metadata {Object}.' ); }
     if ( arguments.length === 1 && isMetadata( message ) ) {
       data = message;
       message = 'undefined';
     }
     super( message );
-    if ( !this.botErr ) { this.botErr = {}; }
     let errHistory = [];
     if ( data instanceof Error ) { errHistory = getHistory( data ); }
     else if ( isPlainObject( data ) ) {
       if ( Object.values( data ).some( e => e instanceof Error ) ) {
         Object.entries( data ).forEach( ( [ key, entry ] ) => {
           if ( key === 'caughtErr' && entry instanceof Error ) { errHistory = getHistory( entry ); }
-          else if ( key === 'botErr' && isPlainObject( entry ) ) { this.botErr = { ...this.botErr, ...entry }; }
-          else { this.botErr[ key ] = entry; }
+          else if ( key === 'errBot' && isPlainObject( entry ) ) {
+            if ( !this.errBot ) { this.errBot = {}; }
+            this.errBot = { ...this.errBot, ...entry };
+          }
+          else {
+            if ( !this.errBot ) { this.errBot = {}; }
+            this.errBot[ key ] = entry;
+          }
         } );
       }
-      else { this.botErr = { ...data }; }
+      else {
+        if ( !this.errBot ) { this.errBot = {}; }
+        this.errBot = { ...data };
+      }
     }
-    const thisErr = { botErr: this.botErr, message: message, name: this.name, stack: this.stack };
+    const thisErr = { errType: ( caughtErr instanceof Err ? 'Err' : this.name ), message: message, name: this.name, stack: this.stack };
     errHistory.unshift( thisErr );
     this.errHistory = errHistory;
   }
