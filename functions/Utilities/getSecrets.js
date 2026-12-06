@@ -2,8 +2,16 @@ const modData = { ext: 'js', group: 'Utilities', name: 'getSecrets', type: 'func
 const chalk = require( 'chalk' );
 const utils = require( '../utils.js' )();
 const { buildPath, isPlainObject } = utils;
-require( 'dotenv' ).config();
 
+/**
+ * Loads and updates environment secrets for a specific persona.
+ *
+ * Builds a persona's nested secrets object from matching environment variables, preserving secrets already loaded for other personas.
+ * Personas are loaded on demand rather than processing the entire environment during startup.
+ *
+ * @param { string } strPersona The persona whose environment secrets should be loaded.
+ * @returns { Object } The updated secrets object containing the loaded persona.
+ */
 module.exports = ( strPersona ) => {
   const bot = require( process.cwd() );
   const envSecrets = ( !bot?.secrets ? {} : { ...bot.secrets } );
@@ -24,6 +32,7 @@ module.exports = ( strPersona ) => {
       return obj[ segment ];
     }, envSecrets[ strPersona ] );
     target[ lastKey ] = value;
+    delete process.env.key;
   } );
   return envSecrets;
 };
