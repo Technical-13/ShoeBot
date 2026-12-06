@@ -32,7 +32,7 @@ module.exports = ( strPersona ) => {
       return obj[ segment ];
     }, envSecrets[ strPersona ] );
     target[ lastKey ] = value;
-    delete process.env.key;
+    delete process.env[ key ];
   } );
   return envSecrets;
 };
