@@ -36,17 +36,14 @@ const getRawErr = rawData => {
  */
 const getHistory = caughtErr => {
   let hist = [];
-  if ( !( caughtErr instanceof Err ) ) {
     if ( Array.isArray( caughtErr.errHistory ) ) {
       hist = [ ...caughtErr.errHistory ];
-      delete caughtErr.errHistory;
-      hist.unshift( getRawErr( caughtErr ) );
+      if ( !( caughtErr instanceof Err ) ) {
+        delete caughtErr.errHistory;
+        hist.unshift( getRawErr( caughtErr ) );
+      }
     }
-  }
-  else {
-    if ( Array.isArray( caughtErr.errHistory ) ) { hist = [ ...caughtErr.errHistory ]; }
     else { hist = [ getRawErr( caughtErr ) ]; }
-  }
   return hist;
 };
 
@@ -89,7 +86,7 @@ class Err extends Error {
       }
       else { this.errBot = { ...data }; }
     }
-    const thisErr = { message: message, name: ( !( this instanceof Err ) ? this.name : 'Err' ), stack: this.stack };
+    const thisErr = { message: message, name: 'Err', stack: this.stack };
     if ( this.errBot && Object.keys( this.errBot ).length ) { thisErr.errBot = this.errBot; }
     errHistory.unshift( thisErr );
     this.errHistory = errHistory;
