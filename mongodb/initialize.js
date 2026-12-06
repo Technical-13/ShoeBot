@@ -33,10 +33,8 @@ module.exports = async () => {
     await mongoose.connect( env.mongodb ).then( async () => {
       console.log( chalk.greenBright( 'Connected bot to MongoDB.' ) );
       bot.db.config = await getBotConfig();
-    } ).catch( errConnect => {
-      errConnect.wasCaught = true;
-      throw new Err( 'Failed to connect bot to MongoDB.', { mongooseConnect: errConnect, botErr: { wasCaught: true } } );
-    } );
+    } )
+    .catch( errConnect => { throw new Err( 'Failed to connect bot to MongoDB.', { caughtErr: errConnect, errBot: { wasCaught: true } } ); } );
     bot.db.connection = mongoose.connection;
   }
   catch ( errObject ) {

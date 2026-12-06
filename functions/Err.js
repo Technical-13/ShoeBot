@@ -75,9 +75,7 @@ class Err extends Error {
     super( message );
     let errHistory = [];
     if ( !this.errBot ) { this.errBot = {}; }
-    if ( data instanceof Error ) {
-      errHistory = getHistory( data );
-    }
+    if ( data instanceof Error ) { errHistory = getHistory( data ); }
     else if ( isPlainObject( data ) ) {
       if ( Object.values( data ).some( e => e instanceof Error ) ) {
         Object.entries( data ).forEach( ( [ key, entry ] ) => {
