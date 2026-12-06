@@ -38,7 +38,7 @@ module.exports = () => {
       if ( value === 'false' ) { return false; }
       return false;
     },
-    buildPath: require( modPaths.buildPath ),
+    buildPath: buildPath,
     duration: require( modPaths.duration ),
     getJSON: value => {
       try { return require( value ); }

@@ -1,11 +1,11 @@
 const modData = { ext: 'js', group: 'Utilities', name: 'getSecrets', type: 'functions' };
 const chalk = require( 'chalk' );
-const bot = require( process.cwd() );
-const utils = require( './utils.js' )();
+const utils = require( '../utils.js' )();
 const { buildPath, isPlainObject } = utils;
 require( 'dotenv' ).config();
 
 module.exports = ( strPersona ) => {
+  const bot = require( process.cwd() );
   const envSecrets = ( !bot?.secrets ? {} : { ...bot.secrets } );
   if ( !envSecrets[ strPersona ] ) { envSecrets[ strPersona ] = {}; }
   Object.entries( process.env ).forEach( ( [ key, value ] ) => {
