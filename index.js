@@ -18,14 +18,14 @@
  * @requires dotenv
  * @requires chalk
  */
+const modData = { ext: 'js', name: 'index' };
 require( 'dotenv' ).config();
 const fs = require( 'fs' );
 const utils = require( './functions/utils.js' )();
-const { buildPath, isPlainObject } = utils;
+const { buildPath, getSecrets, isPlainObject } = utils;
 const Err = require( buildPath( { ext: 'js', name: 'Err', type: 'functions' } ).path );
 const envStats = fs.existsSync( './.env' ) ? fs.statSync( './.env' ) : null;
 if ( !envStats?.isFile() || envStats.size < 1 ) { throw new Err( 'Start aborted.', { cause: 'Missing or empty «root»/.env file.' } ); }
-const modData = buildPath( { ext: 'js', name: 'index' } );
 const zettel = {
 //  bbeg: buildPath( { ext: 'js', name: 'errorHandler', type: 'functions' } ),
   config: buildPath( { ext: 'json', name: 'config' } ),
@@ -54,6 +54,7 @@ const bot = {
   Err: Err,
   events: new EventEmitter(),
   fs: fs,
+  secrets: getSecrets( 'Core' ),
   timeFormat: require( zettel.timeFormat.path ),
   utils: utils,
   z: zettel,

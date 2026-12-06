@@ -1,7 +1,7 @@
-const chalk = require( 'chalk' );
 const path = require( 'path' );
 const root = process.cwd();
 const modData = { ext: 'js', file: 'buildPath.js', group: 'Utilities', name: 'buildPath', path: path.resolve( root, 'functions/Utilities/buildPath.js' ), type: 'functions' };
+const chalk = require( 'chalk' );
 
 /**
  * Loaded into bot.buildPath in index.js.

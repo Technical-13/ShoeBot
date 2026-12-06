@@ -1,6 +1,6 @@
+const modData = { ext: 'js', name: 'utils', type: 'functions' };
 const chalk = require( 'chalk' );
 const buildPath = require( './Utilities/buildPath.js' );
-const modData = { ext: 'js', name: 'utils', type: 'functions' };
 
 /**
  * Loads ShoeBot's shared utility modules.
@@ -24,6 +24,7 @@ module.exports = () => {
   const modPaths = {
     buildPath: buildPath( { ...basePath, name: 'buildPath' } ).path,
     duration: buildPath( { ...basePath, name: 'duration' } ).path,
+    getSecrets: buildPath( { ...basePath, name: 'getSecrets' } ).path,
     i18n: buildPath( { ...basePath, name: 'getInternationalizations' } ).path,
     parser: buildPath( { ...basePath, name: 'parser' } ).path,
     utils: buildPath( modData ).path,
@@ -46,6 +47,7 @@ module.exports = () => {
         return {};
       }
     },
+    getSecrets: require( modPaths.getSecrets ),
     i18n: require( modPaths.i18n )(),
     isPlainObject: value => {
       if ( value === null || typeof value !== 'object' ) { return false; }
