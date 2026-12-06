@@ -22,6 +22,9 @@ require( 'dotenv' ).config();
 const fs = require( 'fs' );
 const utils = require( './functions/utils.js' )();
 const { buildPath, isPlainObject } = utils;
+const Err = require( buildPath( { ext: 'js', name: 'Err', type: 'functions' } ).path );
+const envStats = fs.existsSync( './.env' ) ? fs.statSync( './.env' ) : null;
+if ( !envStats?.isFile() || envStats.size < 1 ) { throw new Err( 'Start aborted.', { cause: 'Missing or empty «root»/.env file.' } ); }
 const modData = buildPath( { ext: 'js', name: 'index' } );
 const zettel = {
 //  bbeg: buildPath( { ext: 'js', name: 'errorHandler', type: 'functions' } ),
@@ -48,7 +51,7 @@ const bot = {
   djs: require( 'discord.js' ),
   e: fs.statSync( './package.json' ).birthtime,
   env: process.env,
-  Err: require( zettel.Err.path ),
+  Err: Err,
   events: new EventEmitter(),
   fs: fs,
   timeFormat: require( zettel.timeFormat.path ),
@@ -57,7 +60,7 @@ const bot = {
 };
 bot.events.setMaxListeners( bot.config.maxEvents ?? 10 );
 module.exports = bot;
-const { chalk, config, env, Err, z } = bot;
+const { chalk, config, env, z } = bot;
 const getDatabaseVersions = ( group ) => {
   Object.entries( group ).forEach( ( [ key, value ] ) => {
     if ( isPlainObject( value ) ) { getDatabaseVersions( value ); }
