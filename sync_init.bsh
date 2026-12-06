@@ -8,8 +8,8 @@ STOP="Press STOP to kill server."
 idleMessage() {
   printf "\n…$1. ${STOP}\n"; HOURS=1; while true; do
     sleep 3600
-    echo "${HOURS} ${AGO}…$1."
-    if (( HOURS % 6 == 0 )); then printf "\n\t\t\t${STOP}\n"; fi
+    echo "${HOURS} ${AGO} … $1."
+    if (( HOURS % 6 == 0 )); then printf "\n\t\t\t\t\t\t${STOP}\n"; fi
     HOURS=$(( HOURS + 1 ))
     AGO="hours ago"
   done
