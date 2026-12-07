@@ -1,3 +1,4 @@
+const nUtil = require( 'node:util' );
 const utils = require( './utils.js' )();
 const { buildPath, isPlainObject } = utils;
 const modData = buildPath( { ext: 'js', name: 'Err', type: 'functions' } );
@@ -86,6 +87,7 @@ class Err extends Error {
     errHistory.unshift( thisErr );
     this.errHistory = errHistory;
   }
+  [ nUtil.inspect.custom ]( depth, options, inspect ) { return inspect( this, { ...options, depth: 5, customInspect: false } ); }
 }
 
 module.exports = Err;
