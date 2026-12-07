@@ -299,32 +299,58 @@ const discord = data => {
 
 /** Cleans the default platform configuration for persona inheritance.
  *
- * Takes the default platform object supplied from a previous run and cleans out properties that shouldn't be pass on to personas.
+ * Clones the default platform configuration, then removes or resets properties that should not be inherited by personas.
  *
  * @param { Object } defaultData - The default platform configuration to clean.
- * @returns { Object } The cleaned default platform configuration.
+ * @returns { Object } The cleaned platform configuration.
  */
 const getCleanDefault = ( defaultData ) => {
-  defaultData.Discord?.forEach( d => {
+  const dD = structuredClone( defaultData );
+  dD.Discord?.forEach( d => {
     d.Activities = [ { 'type': 'Custom', 'name': 'It Is My First Time!!!' } ];
-    d.ClientID = '';
+    delete d.ClientID;
+    d.Ranks = { Owner: d.Ranks.Owner };
+  } );
+  return dD;
+};
+
+/** Merges defined configuration data into default configuration data.
+ *
+ * Recursively merges objects, merges object-array entries by index, and adds unique primitive-array values. Modifies and returns the default data object.
+ *
+ * @param { Object } definedData - The configuration data to merge.
+ * @param { Object } defaultData - The default configuration to merge into.
+ * @returns { Object } The merged configuration data.
+ */
+const mergeDefinedData = ( definedData, defaultData ) => {
+  Object.entries( definedData ).forEach( ( [ key, value ] ) => {
+    if ( isPlainObject( value ) ) { defaultData[ key ] = mergeDefinedData( value, isPlainObject( defaultData[ key ] ) ? defaultData[ key ] : {} ); }
+    else if ( Array.isArray( value ) ) {
+      const mergedArray = Array.isArray( defaultData[ key ] ) ? [ ...defaultData[ key ] ] : [];
+      value.forEach( ( arrVal, i ) => {
+        if ( isPlainObject( arrVal ) ) { mergedArray[ i ] = mergeDefinedData( arrVal, isPlainObject( mergedArray[ i ] ) ? mergedArray[ i ] : {} ); }
+        else if ( mergedArray.indexOf( arrVal ) === -1 ) { mergedArray.push( arrVal ); }
+      } );
+      defaultData[ key ] = mergedArray;
+    }
+    else { defaultData[ key ] = value; }
   } );
   return defaultData;
 };
 
 /** Sanitizes a persona configuration.
  *
- * Validates the persona data and sanitizes its platform configurations.
+ * Validates the persona data and sanitizes its platform configurations using the supplied defaults as an inheritance baseline.
  *
  * @param { Object } data - The persona configuration to sanitize.
- * @param { Object } [ defaults ] - The default platform configuration to use as a baseline.
+ * @param { Object } [ defaults ] - The default platform configuration to inherit.
  * @returns { Object } The sanitized persona configuration, or an empty object if invalid.
  */
 const persona = ( data, defaults ) => {
   if ( !isPlainObject( data ) ) { logError( 'notObjectPersona' ); return {}; }
   const defaultData = getCleanDefault( isPlainObject( defaults ) ? defaults : {} );
   const definedData = isPlainObject( data.Platforms ) ? data.Platforms : {};
-  const platformData = Object.assign( {}, defaultData, definedData );
+  const platformData = mergeDefinedData( definedData, defaultData );
   return {
     Enabled: asBoolean( data.Enabled ),
     Name: data.Name,
