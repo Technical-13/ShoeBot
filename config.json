@@ -3,7 +3,7 @@
     "limit": 4, "//": [ "AlphaBot", "BetaBot", "LiveBot", "DevBot" ],
     "load": "AlphaBot",
     "ver": {
-      "BotConfig": "2026-11-20T13:57:40.355Z",
+      "BotConfig": "2026-11-23T20:40:20.000Z",
       "ErrorLog": "1970-01-01T00:00:00.000Z",
       "Platforms": {
         "Discord" : { "DiscordGuild": "1970-01-01T00:00:00.000Z", "DiscordUser": "1970-01-01T00:00:00.000Z" },
