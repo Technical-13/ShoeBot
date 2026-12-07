@@ -16,7 +16,11 @@ const updateBotDB = require( buildPath( { ...modData, name: 'updateBotDB' } ).pa
 const createBotDB = async ( createBotConfig ) => {
   return await botConfig.create( createBotConfig )
     .then( initSuccess => { console.log( chalk.bold.greenBright( 'Bot configuration initialized in my database.' ) ); return createBotConfig; } )
-    .catch( initError => { throw new Err( chalk.bold.cyan.inverse( 'Error attempting to initialize bot configuration in my database:', initError ) ); } );
+    .catch( initError => {
+      const errMsg = 'Error attempting to initialize bot configuration in my database:';
+      console.log( chalk.bold.cyan.inverse( errMsg ) );
+      throw new Err( errMsg, { caughtErr: initError, errBot: { create: createBotConfig, wasCaught: true } } );
+    } );
 };
 
 /** Updates an existing BotConfig entry when its configuration has changed.
@@ -29,17 +33,24 @@ const updateBotConfig = async ( loadBot, botIDs ) => {
   if ( loadForcedCreate ) { console.info( 'Ignoring unnecessary `loadForcedCreate` setting.' ); }
   const currConfig = await botConfig.findById( loadBot );
   if ( !currConfig ) {
-    throw new Err( chalk.bold.cyan.inverse( 'Error attempting to update the core bot configuration in my database, `' + loadBot + '` DB entry not found.' ), { ids: botIDs } );
+    const errMsg = 'Error attempting to update the core bot configuration in my database, `' + loadBot + '` DB entry not found.';
+    console.log( chalk.bold.cyan.inverse( errMsg ) );
+    throw new Err( errMsg, { ids: botIDs, loadBot: loadBot, wasCaught: true } );
   }
   if ( currConfig.Backup.Config.LastModifiedAt.getTime() === botLangs[ 0 ].LastUpdatedOn.getTime() ) { return currConfig; }
   const updatedBotConfig = updateBotDB( currConfig, { ...newBotConfig, _id: loadBot }, botIDs );
   if ( updatedBotConfig._id !== loadBot ) {
     const errDB = await createBotDB( updatedBotConfig );
-    throw new Err( 'Encountered an error updating core bot configuration and created an `Error` DB entry.', errDB );
+    const errMsg = 'Encountered an error updating core bot configuration and created an `Error` DB entry.';
+    throw new Err( errMsg, { caughtErr: errDB, errBot: { loadBot: loadBot, updatedBotConfig: updatedBotConfig, wasCaught: true } } );
   }
   return await botConfig.updateOne( { _id: loadBot }, updatedBotConfig, { upsert: true } )
     .then( updateSuccess => { return updatedBotConfig; } )
-    .catch( updateError => { throw new Err( chalk.bold.cyan.inverse( 'Error attempting to update the core bot configuration in my database:' ), updateError ); } );
+    .catch( updateError => {
+      const errMsg = 'Error attempting to update the core bot configuration in my database:';
+      console.log( chalk.bold.cyan.inverse( errMsg ) );
+      throw new Err( errMsg, { caughtErr: updateError, errBot: { updateOne: [ { _id: loadBot }, updatedBotConfig, { upsert: true } ], wasCaught: true } } );
+    } );
 };
 
 /** Retrieves, updates, or initializes the core BotConfig database entry.
@@ -56,7 +67,7 @@ module.exports = async () => {
     const likeIDs = [];
     botIDs.forEach( id => { if ( id.toUpperCase() === load.toUpperCase() ) { likeIDs.push( id ); } } );
     if ( likeIDs.length > 1 && !loadForcedCreate ) {
-      throw new Err( 'No exact match for `' + load + '` and too many case insensitive similar matches. Aborting initialization.', { botIDs: botIDs, likeIDs: likeIDs } );
+      throw new Err( 'No exact match for `' + load + '` and too many case insensitive similar matches. Aborting initialization.', { botIDs: botIDs, likeIDs: likeIDs, wasCaught: true } );
     }
     if ( likeIDs.length === 1 && !loadForcedCreate ) {
       console.log( chalk.yellow( 'Loading `%s` in lieu of `%s`.\nPlease check `config.json` `dbData.load` and fix it or…\n…if you intentionally want two DB entries with only a case difference, change:\n\t`"load": "%s",`\nto:\n\t`"load": "%s", "loadForcedCreate": true,`' ), likeIDs[ 0 ], load, load, load );
@@ -69,7 +80,9 @@ module.exports = async () => {
     return await createBotDB( newBotConfig );
   }
   catch ( errObject ) {
-    console.log( chalk.redBright( 'Uncaught error in %s:\n\t%s' ), chalk.hex( '#FFA500' ).bold( buildPath( modData ) ), errObject.stack );
+    if ( !errObject.errBot.wasCaught ) {
+      console.log( chalk.redBright( 'Uncaught error in %s:\n\t%s' ), chalk.hex( '#FFA500' ).bold( buildPath( modData ).path ), errObject.stack );
+    }
     throw new Err( 'Unable to initialize bot database.', errObject );
   }
 };
