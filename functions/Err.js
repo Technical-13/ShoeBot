@@ -87,7 +87,7 @@ class Err extends Error {
     errHistory.unshift( thisErr );
     this.errHistory = errHistory;
   }
-  [ nUtil.inspect.custom ]( depth, options, inspect ) { return inspect( this, { ...options, depth: 5, customInspect: false } ); }
+  [ nUtil.inspect.custom ]( depth, options, inspect ) { return inspect( this, { ...options, depth: 6, customInspect: false } ); }
 }
 
 module.exports = Err;
