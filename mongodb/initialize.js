@@ -5,7 +5,8 @@ const mongo = { mongoose: mongoose };
 mongo.isDoc = value => value instanceof mongoose.Document;
 mongo.isSubDoc = value => value instanceof mongoose.Types.Subdocument;
 const bot = require( process.cwd() );
-const { buildPath, chalk, env, Err } = bot;
+const { buildPath, chalk, env, Err, secrets } = bot;
+const { Core } = secrets;
 const z = {
   methods: {
     getBotConfig: buildPath( { ...modData, name: 'getBotDB', platform: 'methods' } )
@@ -25,12 +26,12 @@ const getBotConfig = require( z.methods.getBotConfig.path );
 
 module.exports = async () => {
   try {
-    if ( !env.mongodb ) {
+    if ( !Core.DB.credentials ) {
       console.log( '%s Please add it and try again.', chalk.bold.redBright( 'mongodb authentication credential string missing from .env file.' ) );
       throw new Err( 'MongoDB authentication credentials missing.', { wasCaught: true } );
     }
     bot.db = { config: {}, connection: {} };
-    await mongoose.connect( env.mongodb ).then( async () => {
+    await mongoose.connect( Core.DB.credentials, { dbName: 'ALPHA-EoD' } ).then( async () => {
       console.log( chalk.greenBright( 'Connected bot to MongoDB.' ) );
       bot.db.config = await getBotConfig();
     } )
