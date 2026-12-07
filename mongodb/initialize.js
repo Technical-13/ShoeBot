@@ -39,7 +39,7 @@ module.exports = async () => {
     bot.db.connection = mongoose.connection;
   }
   catch ( errObject ) {
-    if ( !errObject.errBot.wasCaught ) {
+    if ( !errObject.errBot?.wasCaught ) {
       console.log( 'Uncaught error in %s:\n\t%s', chalk.hex( '#FFA500' ).bold( buildPath( modData ).path ), errObject.stack );
     }
     throw new Err( 'Failed to initialize database.', errObject );
