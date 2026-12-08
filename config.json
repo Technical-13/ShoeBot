@@ -14,7 +14,7 @@
   "idn": "shoe",
   "language": "en-US",
   "maxEvents": 50,
-  "Name": "ShoeBot",
+  "Name": "ShoeBot Phase 1 Test",
   "Personas": [
     { "//": "&DDObot       : disabled (ddo)",
       "Enabled": false,
@@ -30,7 +30,7 @@
     { "//": "&Flag Pole    : disabled (flgpl)",
       "Enabled": false,
       "idn": "flgpl",
-      "Name": "Flag Pole",
+      "Name": "Flag Pole Phase 1 Test",
       "Platforms": {
         "Discord": [ {
           "Activities": [],
@@ -185,5 +185,5 @@
     },
     "Port": 3000
   },
-  "Verbosity": 5
+  "Verbosity": 4
 }
