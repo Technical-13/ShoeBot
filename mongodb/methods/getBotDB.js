@@ -60,7 +60,7 @@ const updateBotConfig = async ( loadBot, botIDs ) => {
     console.log( chalk.bold.greenBright( 'Received a valid updateBotDB() response for %s.' ), loadBot );
     console.warn( chalk.bold.greenBright( 'Received a valid updateBotDB() response for %s:\n\t%o' ), loadBot, updatedBotConfig );
   }
-  return await botConfig.updateOne( { _id: loadBot }, updatedBotConfig, { upsert: true } )
+  return await botConfig.updateOne( { _id: loadBot }, updatedBotConfig, { upsert: true, runValidators: true } )
     .then( updateSuccess => {// log success to console and also send it to stderr for future logging then return updatedBotConfig. }
       console.log( chalk.bold.greenBright( 'Bot configuration updated in my database.' ) );
       console.warn( chalk.bold.greenBright( 'Bot configuration updated in my database:\n\t%o' ), updateSuccess );
@@ -69,7 +69,7 @@ const updateBotConfig = async ( loadBot, botIDs ) => {
     .catch( updateError => {// log error to console then throw new Err() }
       const errMsg = 'Error attempting to update the core bot configuration in my database:';
       console.log( chalk.bold.cyan.inverse( errMsg ) );
-      throw new Err( errMsg, { caughtErr: updateError, errBot: { updateOne: [ { _id: loadBot }, updatedBotConfig, { upsert: true } ], wasCaught: true } } );
+      throw new Err( errMsg, { caughtErr: updateError, errBot: { updateOne: [ { _id: loadBot }, updatedBotConfig, { upsert: true, runValidators: true } ], wasCaught: true } } );
     } );
 };
 
