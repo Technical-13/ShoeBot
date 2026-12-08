@@ -63,7 +63,7 @@ const bot = {
 };
 bot.events.setMaxListeners( bot.config.maxEvents ?? 10 );
 module.exports = bot;
-const { chalk, config, env, z } = bot;
+const { config, env, z } = bot;
 const getDatabaseVersions = ( group ) => {
   Object.entries( group ).forEach( ( [ key, value ] ) => {
     if ( isPlainObject( value ) ) { getDatabaseVersions( value ); }
