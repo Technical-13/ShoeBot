@@ -1,6 +1,6 @@
 const modData = { ext: 'js', name: 'updateBotDB', platform: 'methods', type: 'mongodb' };
 const bot = require( process.cwd() );
-const { buildPath } = bot;
+const { buildPath, chalk } = bot;
 const sanitize = require( buildPath( { ...modData, name: 'updateSanitizer' } ).path );
 
 /**

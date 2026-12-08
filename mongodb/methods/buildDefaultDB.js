@@ -1,7 +1,7 @@
 const modData = { ext: 'js', name: 'buildDefaultDB', platform: 'methods', type: 'mongodb' };
 const root = process.cwd();
 const bot = require( root );
-const { buildPath, config, e, fs, mongo, utils, z } = bot;
+const { buildPath, chalk, config, e, fs, mongo, utils, z } = bot;
 const { isDoc } = mongo;
 const { getJSON, isPlainObject } = utils;
 const { contacts, i18n } = z;

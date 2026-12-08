@@ -1,6 +1,6 @@
 const modData = { ext: 'js', name: 'configSanitizer', platform: 'methods', type: 'mongodb' };
 const bot = require( process.cwd() );
-const { buildPath, utils } = bot;
+const { buildPath, chalk, utils } = bot;
 const { asBoolean, isPlainObject } = utils;
 
 /** Recursively filters data using a field whitelist.

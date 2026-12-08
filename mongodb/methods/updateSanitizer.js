@@ -133,11 +133,13 @@ const mergeDiffs = ( result, merge ) => {
  *
  * @returns { Object | Array } The reconciled value.
  */
-const ps = ( p, prev, curr ) => {
+const ps = ( p, prev, curr, key ) => {
   const diffs = ( mongo.reconciled || getDiffs( prev, curr ) );
-  const stripped = remDiffs( p, diffs.remove );
-  return mergeDiffs( stripped, diffs.modify );
-}
+  const sectionDiffs = { modify: diffs.modify[ key ] || {}, remove: diffs.remove[ key ] || {} };
+  const stripped = remDiffs( p, sectionDiffs.remove );
+  return mergeDiffs( stripped, sectionDiffs.modify );
+};
+
 
 /** Combines static and command-added contacts into a single array.
  *
@@ -169,7 +171,7 @@ const contacts = ( arrContacts ) => {
  *
  * @returns { Object | Array } The reconciled configuration.
  */
-const personas = ( p, prev, curr ) => { return ps( p, prev, curr ); };
-const platforms = ( p, prev, curr ) => { return ps( p, prev, curr ); };
+const personas = ( p, prev, curr ) => { return ps( p, prev, curr, 'Personas' ); };
+const platforms = ( p, prev, curr ) => { return ps( p, prev, curr, 'Platforms' ); };
 
 module.exports = { contacts, personas, platforms };
