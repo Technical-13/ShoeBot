@@ -17,7 +17,7 @@ const createBotDB = async ( createBotConfig ) => {
   return await botConfig.create( createBotConfig )
     .then( initSuccess => {// log success to console and also send it to stderr for future logging then return createBotConfig. } )
       console.log( chalk.bold.greenBright( 'Bot configuration initialized in my database.' ) );
-      console.warn( chalk.bold.greenBright( 'Bot configuration initialized in my database:\n\t%o', initSuccess ) );
+      console.warn( chalk.bold.greenBright( 'Bot configuration initialized in my database:\n\t%o' ), initSuccess );
       return createBotConfig;
     } )
     .catch( initError => {// log error to console then throw new Err() } );
@@ -42,8 +42,8 @@ const updateBotConfig = async ( loadBot, botIDs ) => {
     throw new Err( errMsg, { ids: botIDs, loadBot: loadBot, wasCaught: true } );
   }
   else {// log success to console and also send it to stderr for future logging. }
-    console.log( chalk.bold.greenBright( 'I found matching "%s" configuration in my database.', loadBot ) );
-    console.warn( chalk.bold.greenBright( 'I found matching "%s" configuration in my database:\n\t%o', loadBot, currConfig ) );
+    console.log( chalk.bold.greenBright( 'I found matching "%s" configuration in my database.' ), loadBot );
+    console.warn( chalk.bold.greenBright( 'I found matching "%s" configuration in my database:\n\t%o' ), loadBot, currConfig );
   }
   if ( currConfig.Backup.Config.LastModifiedAt.getTime() === botLangs[ 0 ].LastUpdatedOn.getTime() ) {// log success to console and also send it to stderr for future logging. }
     console.log( chalk.bold.greenBright( 'Bot config.json last modified time unchanged since last DB update.' ) );
@@ -58,12 +58,12 @@ const updateBotConfig = async ( loadBot, botIDs ) => {
   }
   else {// log success to console and also send it to stderr for future logging. }
     console.log( chalk.bold.greenBright( 'Bot configuration updated in my database.' ) );
-    console.warn( chalk.bold.greenBright( 'Bot configuration updated in my database:\n\t%o', updatedBotConfig ) );
+    console.warn( chalk.bold.greenBright( 'Bot configuration updated in my database:\n\t%o' ), updatedBotConfig );
   }
   return await botConfig.updateOne( { _id: loadBot }, updatedBotConfig, { upsert: true } )
     .then( updateSuccess => {// log success to console and also send it to stderr for future logging then return updatedBotConfig. }
       console.log( chalk.bold.greenBright( 'Bot configuration updated in my database.' ) );
-      console.warn( chalk.bold.greenBright( 'Bot configuration updated in my database:\n\t%o', updateSuccess ) );
+      console.warn( chalk.bold.greenBright( 'Bot configuration updated in my database:\n\t%o' ), updateSuccess );
       return updatedBotConfig;
     } )
     .catch( updateError => {// log error to console then throw new Err() }
