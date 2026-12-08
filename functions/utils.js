@@ -43,9 +43,9 @@ module.exports = () => {
     getJSON: value => {
       try { return require( value ); }
       catch ( fileError ) {
-        const errMsg = chalk.bold.redBright( modPaths.utils + ':getJSON() failed to get a valid ' + value + ' file' );
-        console.log( errMsg + '.' );
-        console.error( errMsg + ':\n\t%o', fileError );
+        const errMsg = modPaths.utils + ':getJSON() failed to get a valid ' + value + ' file';
+        console.log( chalk.bold.redBright( errMsg + '.' ) );
+        console.error( chalk.bold.redBright( errMsg + ':\n\t%o' ), fileError );
         return {};
       }
     },
