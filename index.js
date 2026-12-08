@@ -56,13 +56,13 @@ const bot = {
   Err: Err,
   events: new EventEmitter(),
   fs: fs,
-  secrets: getSecrets( 'Core' ),
   timeFormat: require( zettel.timeFormat.path ),
   utils: utils,
   z: zettel,
 };
 bot.events.setMaxListeners( bot.config.maxEvents ?? 10 );
 module.exports = bot;
+bot.secrets = getSecrets( 'Core' );
 const { config, env, z } = bot;
 const getDatabaseVersions = ( group ) => {
   Object.entries( group ).forEach( ( [ key, value ] ) => {
