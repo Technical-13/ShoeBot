@@ -1,6 +1,6 @@
 {
-  "dbData": {
-    "limit": 4, "//": [ "AlphaBot", "BetaBot", "LiveBot", "DevBot" ],
+  "dbData": { "//": [ "AlphaBot", "BetaBot", "LiveBot", "DevBot" ],
+    "limit": 4,
     "load": "AlphaBot",
     "ver": {
       "BotConfig": "2026-11-23T20:40:20.000Z",
@@ -13,7 +13,7 @@
   },
   "idn": "shoe",
   "language": "en-US",
-  "maxEvents": 100,
+  "maxEvents": 50,
   "Name": "ShoeBot",
   "Personas": [
     { "//": "&DDObot       : disabled (ddo)",
