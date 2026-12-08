@@ -26,6 +26,7 @@ const { buildPath, getSecrets, isPlainObject } = utils;
 const Err = require( buildPath( { ext: 'js', name: 'Err', type: 'functions' } ).path );
 const envStats = fs.existsSync( './.env' ) ? fs.statSync( './.env' ) : null;
 if ( !envStats?.isFile() || envStats.size < 1 ) { throw new Err( 'Start aborted.', { cause: 'Missing or empty «root»/.env file.' } ); }
+else { console.log( 'Found non-empty «root»/.env file.' ); console.warn( 'Found non-empty «root»/.env file.' ); }
 const zettel = {
 //  bbeg: buildPath( { ext: 'js', name: 'errorHandler', type: 'functions' } ),
   config: buildPath( { ext: 'json', name: 'config' } ),
