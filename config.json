@@ -66,7 +66,7 @@
       "Name": "Lazy Bastard",
       "Platforms": {
         "Discord": [ {
-          "Activities": [],
+          "Activities": [ { "type": "Custom", "name": "I'm so LAZY!!!" } ],
           "ClientID": "445955890437423114"
         } ]
       }
@@ -152,7 +152,7 @@
   ],
   "Platforms": {
     "Discord": [
-      { "//": "&ShoeBot      :   always (shoe)",
+      { "//": "\\ShoeBot      :   always (shoe)",
         "Activities": [ { "type": "Custom", "name": "https://discord.me/MagentaRV" } ],
         "ClientID": "501574812687400960",
         "DevGuildID": "192775085420052489",
