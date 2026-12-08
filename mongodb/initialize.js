@@ -26,13 +26,13 @@ const getBotConfig = require( z.methods.getBotConfig.path );
 
 module.exports = async () => {
   try {
-    if ( !Core.DB.credentials ) {
+    if ( !Core.DB.credentials ) {// log error to console then throw new Err() }
       console.log( '%s Please add it and try again.', chalk.bold.redBright( 'mongodb authentication credential string missing from .env file.' ) );
       throw new Err( 'MongoDB authentication credentials missing.', { wasCaught: true } );
     }
     else {// log success to console and also send it to stderr for future logging. }
-      console.log( 'MongoDB authentication credentials found!' );
-      console.warn( 'MongoDB authentication credentials found!' );
+      console.log( chalk.bold.greenBright( 'MongoDB authentication credentials found!' ) );
+      console.warn( chalk.bold.greenBright( 'MongoDB authentication credentials found!' ) );
     }
     bot.db = { config: {}, connection: {} };
     await mongoose.connect( Core.DB.credentials, { dbName: 'ALPHA-EoD' } ).then( async () => {// log success to console and also send it to stderr for future logging. } )

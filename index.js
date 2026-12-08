@@ -20,13 +20,14 @@
  */
 const modData = { ext: 'js', name: 'index' };
 require( 'dotenv' ).config();
+const chalk = require( 'chalk' );
 const fs = require( 'fs' );
 const utils = require( './functions/utils.js' )();
 const { buildPath, getSecrets, isPlainObject } = utils;
 const Err = require( buildPath( { ext: 'js', name: 'Err', type: 'functions' } ).path );
 const envStats = fs.existsSync( './.env' ) ? fs.statSync( './.env' ) : null;
 if ( !envStats?.isFile() || envStats.size < 1 ) { throw new Err( 'Start aborted.', { cause: 'Missing or empty «root»/.env file.' } ); }
-else { console.log( 'Found non-empty «root»/.env file.' ); console.warn( 'Found non-empty «root»/.env file.' ); }
+else { const yayMsg = chalk.bold.greenBright( 'Found non-empty «root»/.env file.' ); console.log( yayMsg ); console.warn( yayMsg ); }
 const zettel = {
 //  bbeg: buildPath( { ext: 'js', name: 'errorHandler', type: 'functions' } ),
   config: buildPath( { ext: 'json', name: 'config' } ),
@@ -47,7 +48,7 @@ const bot = {
   ascii: require( 'ascii-table' ),
 //  bbeg: require( zettel.bbeg.path ),
   buildPath: buildPath,
-  chalk: require( 'chalk' ),
+  chalk: chalk,
   config: require( zettel.config.path ),
   djs: require( 'discord.js' ),
   e: fs.statSync( './package.json' ).birthtime,
@@ -84,8 +85,8 @@ getDatabaseVersions( config.dbData.ver );
 // Personas.forEach( ego => { if ( ego.enabled ) { iDiscoBots.push( ego.idn ); } } );
 
 require( z.initDB.path )().then( async () => {
-  console.log( chalk.hex( '#00DD00' ).bold( 'Database initialization sequence completed successfully.' ) );
-  console.warn( chalk.hex( '#00DD00' ).bold( 'Database initialization sequence completed successfully.' ) );
+  console.log( chalk.bold.greenBright( 'Database initialization sequence completed successfully.' ) );
+  console.warn( chalk.bold.greenBright( 'Database initialization sequence completed successfully.' ) );
 
 /*  const discord = {};
   for ( const sEgo of iDiscoBots ) {

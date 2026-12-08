@@ -162,7 +162,7 @@
           "Owner": { "Role": [ "Contributor" ], "Type": "Member", "UserID": "440752068509040660", "Username": "MagentaRV" },
           "VIPs": []
         },
-        "Prefix": "&",
+        "Prefix": "\",
         "StaticCmds": []
       }
     ],
