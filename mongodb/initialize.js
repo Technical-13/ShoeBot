@@ -30,9 +30,14 @@ module.exports = async () => {
       console.log( '%s Please add it and try again.', chalk.bold.redBright( 'mongodb authentication credential string missing from .env file.' ) );
       throw new Err( 'MongoDB authentication credentials missing.', { wasCaught: true } );
     }
+    else {// log success to console and also send it to stderr for future logging. }
+      console.log( 'MongoDB authentication credentials found!' );
+      console.warn( 'MongoDB authentication credentials found!' );
+    }
     bot.db = { config: {}, connection: {} };
-    await mongoose.connect( Core.DB.credentials, { dbName: 'ALPHA-EoD' } ).then( async () => {
+    await mongoose.connect( Core.DB.credentials, { dbName: 'ALPHA-EoD' } ).then( async () => {// log success to console and also send it to stderr for future logging. } )
       console.log( chalk.greenBright( 'Connected bot to MongoDB.' ) );
+      console.warn( chalk.greenBright( 'Connected bot to MongoDB.' ) );
       bot.db.config = await getBotConfig();
     } )
     .catch( errConnect => { throw new Err( 'Failed to connect bot to MongoDB.', { caughtErr: errConnect, errBot: { wasCaught: true } } ); } );

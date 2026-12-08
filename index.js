@@ -85,6 +85,7 @@ getDatabaseVersions( config.dbData.ver );
 
 require( z.initDB.path )().then( async () => {
   console.log( chalk.hex( '#00DD00' ).bold( 'Database initialization sequence completed successfully.' ) );
+  console.warn( chalk.hex( '#00DD00' ).bold( 'Database initialization sequence completed successfully.' ) );
 
 /*  const discord = {};
   for ( const sEgo of iDiscoBots ) {
