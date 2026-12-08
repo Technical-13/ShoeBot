@@ -73,9 +73,11 @@ const updateBotConfig = async ( loadBot, botIDs ) => {
     } );
 };
 
-/** Retrieves, updates, or initializes the core BotConfig database entry.
+/** Retrieves, updates, or initializes the configured BotConfig entry.
+ * Finds the requested database ID, falls back to a unique case-insensitive match when permitted, or creates a new entry when no suitable match exists.
+ *
  * @returns { Promise< Object > } The existing, updated, or newly created BotConfig configuration.
- * @throws { Err } If initialization or database operations fail.
+ * @throws { Err } If database initialization or persistence fails.
  */
 module.exports = async () => {
   try {

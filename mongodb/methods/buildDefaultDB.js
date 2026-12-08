@@ -9,14 +9,11 @@ const botLangs = require( buildPath( { ...i18n, ext: 'js', name: 'getLanguages' 
 const { load, ver } = config.dbData;
 const sanitize = require( buildPath( { ...modData, name: 'configSanitizer' } ).path );
 
-/**
- * Builds the default BotConfig document from the current `config.json` file.
+/** Builds the default BotConfig document from current application configuration.
+ * Sanitizes global platforms and personas, loads language metadata and contacts, and records configuration and contacts file timestamps and snapshots.
+ * Missing or unreadable contacts data is logged by getJSON(); the builder continues with an empty contacts array.
  *
- * Loads language and contact data, sanitizes persona and platform configurations, and assembles the complete object used to create or update the BotConfig document.
- *
- * Missing or invalid contact data is logged and replaced with an empty object.
- *
- * @returns { Object< string, * > } The completed default BotConfig document, or a diagnostic document if building fails.
+ * @returns { Object< string, * > } The default BotConfig document, or a diagnostic document if building fails.
  */
 module.exports = () => {
   try {

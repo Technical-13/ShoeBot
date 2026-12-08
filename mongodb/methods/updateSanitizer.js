@@ -120,7 +120,7 @@ const mergeDiffs = ( result, merge ) => {
   return result;
 };
 
-/** Reconciles an existing value with the current configuration.
+/** Reconciles one configuration section with its current configuration.
  *
  * @description
  * Retrieves the cached configuration diff or generates it if one does not exist.
@@ -130,6 +130,7 @@ const mergeDiffs = ( result, merge ) => {
  * @param { Object | Array } p - The existing value to reconcile.
  * @param { Object | Array } prev - The previous configuration value.
  * @param { Object | Array } curr - The current configuration value.
+ * @param { string } key The top-level configuration section whose diff is applied.
  *
  * @returns { Object | Array } The reconciled value.
  */

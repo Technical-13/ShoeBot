@@ -338,13 +338,13 @@ const mergeDefinedData = ( definedData, defaultData ) => {
   return defaultData;
 };
 
-/** Sanitizes a persona configuration.
+/** Sanitizes a persona and its platform configuration.
+ * Rejects non-plain-object persona data with a warning.
+ * Coerces Enabled to a boolean, retains Name, and merges persona platform settings over a cleaned clone of the global platform defaults before platform sanitation.
  *
- * Validates the persona data and sanitizes its platform configurations using the supplied defaults as an inheritance baseline.
- *
- * @param { Object } data - The persona configuration to sanitize.
- * @param { Object } [ defaults ] - The default platform configuration to inherit.
- * @returns { Object } The sanitized persona configuration, or an empty object if invalid.
+ * @param { Object } data The persona configuration to sanitize.
+ * @param { Object } [ defaults ] The global platform configuration to inherit.
+ * @returns { Object } The sanitized persona, or an empty object for invalid input.
  */
 const persona = ( data, defaults ) => {
   if ( !isPlainObject( data ) ) { logError( 'notObjectPersona' ); return {}; }
