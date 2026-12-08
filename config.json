@@ -27,9 +27,9 @@
         } ]
       }
     },
-    { "//": "&Flag Pole    : disabled (fp)",
+    { "//": "&Flag Pole    : disabled (flgpl)",
       "Enabled": false,
-      "idn": "fp",
+      "idn": "flgpl",
       "Name": "Flag Pole",
       "Platforms": {
         "Discord": [ {
