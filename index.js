@@ -56,6 +56,7 @@ const bot = {
   Err: Err,
   events: new EventEmitter(),
   fs: fs,
+  secrets: {},
   timeFormat: require( zettel.timeFormat.path ),
   utils: utils,
   z: zettel,
