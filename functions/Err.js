@@ -21,7 +21,7 @@ const isMetadata = m => m !== null && typeof m === 'object' && ( Object.getProto
  */
 const getRawErr = rawData => {
   const rawError = { ...rawData, message: rawData.message, name: rawData.name };
-  if ( rawError.errHistory?.length && rawData.stack !== rawError.errHistory[ 0 ].stack ) { rawError.stack = rawData.stack; }
+  if ( !rawError.errHistory?.length || rawData.stack !== rawError.errHistory[ 0 ].stack ) { rawError.stack = rawData.stack; }
   delete rawError.errHistory;
   if ( rawData.code !== undefined ) { rawError.code = rawData.code; }
   if ( rawData.requireStack !== undefined ) { rawError.requireStack = rawData.requireStack; }

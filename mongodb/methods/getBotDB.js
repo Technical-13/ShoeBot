@@ -87,7 +87,10 @@ module.exports = async () => {
     }
     if ( botIDs.indexOf( load ) !== -1 ) { return await updateBotConfig( load, botIDs ); }
     const likeIDs = [];
-    botIDs.forEach( id => { if ( id.toUpperCase() === load.toUpperCase() ) { likeIDs.push( id ); } } );
+    botIDs.forEach( id => {
+      if ( id instanceof ObjectId ) { id = id.toString(); }
+      if ( id.toUpperCase() === load.toUpperCase() ) { likeIDs.push( id ); }
+    } );
     if ( likeIDs.length > 1 && !loadForcedCreate ) {
       throw new Err( 'No exact match for `' + load + '` and too many case insensitive similar matches. Aborting initialization.', { botIDs: botIDs, likeIDs: likeIDs, wasCaught: true } );
     }
