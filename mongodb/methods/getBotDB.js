@@ -1,6 +1,7 @@
 const modData = { ext: 'js', name: 'getBotDB', platform: 'methods', type: 'mongodb' };
 const bot = require( process.cwd() );
-const { ansi, buildPath, config, env, Err, z } = bot;
+const { ansi, buildPath, config, env, Err, mongo, z } = bot;
+const { isObjectId } = mongo;
 const { i18n } = z;
 const botLangs = require( buildPath( { ...i18n, ext: 'js', name: 'getLanguages' } ).path )();
 const botConfig = require( buildPath( { ...modData, group: 'Bot', name: 'BotConfig', platform: 'models' } ).path );
@@ -88,7 +89,7 @@ module.exports = async () => {
     if ( botIDs.indexOf( load ) !== -1 ) { return await updateBotConfig( load, botIDs ); }
     const likeIDs = [];
     botIDs.forEach( id => {
-      if ( id instanceof ObjectId ) { id = id.toString(); }
+      if ( isObjectId( id ) ) { id = id.toString(); }
       if ( id.toUpperCase() === load.toUpperCase() ) { likeIDs.push( id ); }
     } );
     if ( likeIDs.length > 1 && !loadForcedCreate ) {
