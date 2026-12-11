@@ -93,10 +93,10 @@ const remDiffs = ( input, remove ) => {
   return input;
 };
 
-/** Recursively merges a hierarchical modification diff into an existing value.
+/** Recursively adds or merges a hierarchical modification diff into an existing value.
  *
  * @description
- * Applies added and modified values from the diff while preserving existing values that are not included in the diff.
+ * Converts Mongoose documents to plain objects before processing.
  *
  * When corresponding values are both plain objects or both arrays, merging continues recursively.
  * All other values are replaced with the values from the modification diff.
@@ -109,11 +109,13 @@ const remDiffs = ( input, remove ) => {
  * @returns { Object | Array } The updated value after applying the modifications.
  */
 const mergeDiffs = ( result, merge ) => {
+  if ( isDoc( result ) ) { result = result.toObject(); }
   const doMerge = ( res, mod ) => {
+    if ( isDoc( res ) ) { res = res.toObject(); }
     const isArray = Array.isArray( res ) && Array.isArray( mod );
     const isObject = isPlainObject( res ) && isPlainObject( mod );
     if ( isArray || isObject ) { return mergeDiffs( res, mod ); }
-    else { return mod; }
+    return mod;
   };
   if ( isPlainObject( merge ) ) { Object.keys( merge ).forEach( key => { result[ key ] = doMerge( result[ key ], merge[ key ] ); } ); }
   else if ( Array.isArray( merge ) ) { merge.forEach( ( value, index ) => { result[ index ] = doMerge( result[ index ], merge[ index ] ); } ); }
@@ -140,7 +142,6 @@ const ps = ( p, prev, curr, key ) => {
   const stripped = remDiffs( p, sectionDiffs.remove );
   return mergeDiffs( stripped, sectionDiffs.modify );
 };
-
 
 /** Combines static and command-added contacts into a single array.
  *
