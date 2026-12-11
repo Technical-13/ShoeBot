@@ -38,11 +38,11 @@ jobs:
           node-version: 'lts/*'
 
       - name: Analyze dependencies with Knip
-        run: npx --yes knip@^6.55.0 --dependencies --no-exit-code --reporter compact
+        run: npx --yes knip@^6.55.0 --config .github/knip.json --dependencies --no-exit-code --reporter compact
 
       - name: Remove unused dependencies
         if: ${{ github.event_name == 'schedule' || inputs.dry_run == false }}
-        run: npx --yes knip@^6.55.0 --fix --fix-type dependencies --no-exit-code
+        run: npx --yes knip@^6.55.0 --config .github/knip.json --fix --fix-type dependencies --no-exit-code
 
       - name: Create or update dependency review pull request
         if: ${{ github.event_name == 'schedule' || inputs.dry_run == false }}
