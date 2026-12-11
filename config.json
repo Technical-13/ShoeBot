@@ -30,7 +30,7 @@
     { "//": "&Flag Pole    : disabled (flgpl)",
       "Enabled": false,
       "idn": "flgpl",
-      "Name": 12345,
+      "Name": "Flag Pole",
       "Platforms": {
         "Discord": [ {
           "Activities": [],
