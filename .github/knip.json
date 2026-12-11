@@ -1,0 +1,17 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    "index.js",
+    "functions/Err.js",
+    "functions/Utilities/*.js",
+    "functions/i18n/*.js",
+    "mongodb/initialize.js",
+    "mongodb/methods/*.js",
+    "mongodb/models/**/*.js",
+    "mongodb/types/*.js"
+  ],
+  "project": [
+    "**/*.js",
+    "!mongodb/initialize.old.js"
+  ]
+}
