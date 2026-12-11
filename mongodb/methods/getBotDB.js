@@ -16,13 +16,13 @@ const updateBotDB = require( buildPath( { ...modData, name: 'updateBotDB' } ).pa
 const createBotDB = async ( createBotConfig ) => {
   return await botConfig.create( createBotConfig )
     .then( initSuccess => {// log success to console and also send it to stderr for future logging then return createBotConfig. } )
-      console.log( chalk.bold.greenBright( 'Bot configuration initialized in my database.' ) );
-      console.warn( chalk.bold.greenBright( 'Bot configuration initialized in my database:\n\t%o' ), initSuccess );
+      console.log( ansi.success( 'Bot configuration initialized in my database.' ) );
+      console.warn( ansi.success( 'Bot configuration initialized in my database:\n\t%o' ), initSuccess );
       return createBotConfig;
     } )
     .catch( initError => {// log error to console then throw new Err() } );
       const errMsg = 'Error attempting to initialize bot configuration in my database:';
-      console.log( chalk.bold.cyan.inverse( errMsg ) );
+      console.log( ansi.dbErr( errMsg ) );
       throw new Err( errMsg, { caughtErr: initError, errBot: { create: createBotConfig, wasCaught: true } } );
     } );
 };
@@ -38,16 +38,16 @@ const updateBotConfig = async ( loadBot, botIDs ) => {
   const currConfig = await botConfig.findById( loadBot );
   if ( !currConfig ) {// log error to console then throw new Err() }
     const errMsg = 'Error attempting to update the core bot configuration in my database, `' + loadBot + '` DB entry not found.';
-    console.log( chalk.bold.cyan.inverse( errMsg ) );
+    console.log( ansi.dbErr( errMsg ) );
     throw new Err( errMsg, { ids: botIDs, loadBot: loadBot, wasCaught: true } );
   }
   else {// log success to console and also send it to stderr for future logging. }
-    console.log( chalk.bold.greenBright( 'I found matching "%s" configuration in my database.' ), loadBot );
-    console.warn( chalk.bold.greenBright( 'I found matching "%s" configuration in my database:\n\t%o' ), loadBot, currConfig );
+    console.log( ansi.success( 'I found matching "%s" configuration in my database.' ), loadBot );
+    console.warn( ansi.success( 'I found matching "%s" configuration in my database:\n\t%o' ), loadBot, currConfig );
   }
   if ( currConfig.Backup.Config.LastModifiedAt.getTime() === botLangs[ 0 ].LastUpdatedOn.getTime() ) {// log success to console and also send it to stderr for future logging. }
-    console.log( chalk.bold.greenBright( 'Bot config.json last modified time unchanged since last DB update.' ) );
-    console.warn( chalk.bold.greenBright( 'Bot config.json last modified time unchanged since last DB update.' ) );
+    console.log( ansi.success( 'Bot config.json last modified time unchanged since last DB update.' ) );
+    console.warn( ansi.success( 'Bot config.json last modified time unchanged since last DB update.' ) );
     return currConfig;
   }
   const updatedBotConfig = updateBotDB( currConfig, { ...newBotConfig, _id: loadBot }, botIDs );
@@ -57,18 +57,18 @@ const updateBotConfig = async ( loadBot, botIDs ) => {
     throw new Err( errMsg, { caughtErr: errDB, errBot: { loadBot: loadBot, updatedBotConfig: updatedBotConfig, wasCaught: true } } );
   }
   else {// log success to console and also send it to stderr for future logging. }
-    console.log( chalk.bold.greenBright( 'Received a valid updateBotDB() response for %s.' ), loadBot );
-    console.warn( chalk.bold.greenBright( 'Received a valid updateBotDB() response for %s:\n\t%o' ), loadBot, updatedBotConfig );
+    console.log( ansi.success( 'Received a valid updateBotDB() response for %s.' ), loadBot );
+    console.warn( ansi.success( 'Received a valid updateBotDB() response for %s:\n\t%o' ), loadBot, updatedBotConfig );
   }
   return await botConfig.updateOne( { _id: loadBot }, updatedBotConfig, { upsert: true, runValidators: true } )
     .then( updateSuccess => {// log success to console and also send it to stderr for future logging then return updatedBotConfig. }
-      console.log( chalk.bold.greenBright( 'Bot configuration updated in my database.' ) );
-      console.warn( chalk.bold.greenBright( 'Bot configuration updated in my database:\n\t%o' ), updateSuccess );
+      console.log( ansi.success( 'Bot configuration updated in my database.' ) );
+      console.warn( ansi.success( 'Bot configuration updated in my database:\n\t%o' ), updateSuccess );
       return updatedBotConfig;
     } )
     .catch( updateError => {// log error to console then throw new Err() }
       const errMsg = 'Error attempting to update the core bot configuration in my database:';
-      console.log( chalk.bold.cyan.inverse( errMsg ) );
+      console.log( ansi.dbErr( errMsg ) );
       throw new Err( errMsg, { caughtErr: updateError, errBot: { updateOne: [ { _id: loadBot }, updatedBotConfig, { upsert: true, runValidators: true } ], wasCaught: true } } );
     } );
 };
@@ -83,7 +83,7 @@ module.exports = async () => {
   try {
     const botIDs = await botConfig.distinct( '_id' );
     if ( botIDs.length > limit ) {
-      console.log( chalk.yellow( 'Warning: The BotConfig DB Table exceeds the expected limit of %s entries: %o\nPlease either remove %s entr%s from the table or increase the `dbData.limit` in `config.json` to `"limit": %d,`.' ), chalk.bold( limit ), botIDs, ( botIDs.length - limit ), ( botIDs.length - limit === 1 ? 'y' : 'ies' ), botIDs.length );
+      console.log( ansi.caution( 'Warning: The BotConfig DB Table exceeds the expected limit of %s entries: %o\nPlease either remove %s entr%s from the table or increase the `dbData.limit` in `config.json` to `"limit": %d,`.' ), ansi.bold( limit ), botIDs, ( botIDs.length - limit ), ( botIDs.length - limit === 1 ? 'y' : 'ies' ), botIDs.length );
     }
     if ( botIDs.indexOf( load ) !== -1 ) { return await updateBotConfig( load, botIDs ); }
     const likeIDs = [];
@@ -92,11 +92,11 @@ module.exports = async () => {
       throw new Err( 'No exact match for `' + load + '` and too many case insensitive similar matches. Aborting initialization.', { botIDs: botIDs, likeIDs: likeIDs, wasCaught: true } );
     }
     if ( likeIDs.length === 1 && !loadForcedCreate ) {
-      console.log( chalk.yellow( 'Loading `%s` in lieu of `%s`.\nPlease check `config.json` `dbData.load` and fix it or…\n…if you intentionally want two DB entries with only a case difference, change:\n\t`"load": "%s",`\nto:\n\t`"load": "%s", "loadForcedCreate": true,`' ), likeIDs[ 0 ], load, load, load );
+      console.log( ansi.caution( 'Loading `%s` in lieu of `%s`.\nPlease check `config.json` `dbData.load` and fix it or…\n…if you intentionally want two DB entries with only a case difference, change:\n\t`"load": "%s",`\nto:\n\t`"load": "%s", "loadForcedCreate": true,`' ), likeIDs[ 0 ], load, load, load );
       return await updateBotConfig( likeIDs[ 0 ], botIDs );
     }
     if ( botIDs.length === limit ) {
-      console.log( chalk.yellow( 'Notice: Creating this %s entry in the BotConfig DB Table exceeds the expected limit of %s entries: %o\nPlease either remove an entry from the table or increase the `dbData.limit` in `config.json` to `"limit": %d,`.'), chalk.bold( load ), chalk.bold( limit ), botIDs, ( limit + 1 ) );
+      console.log( ansi.caution( 'Notice: Creating this %s entry in the BotConfig DB Table exceeds the expected limit of %s entries: %o\nPlease either remove an entry from the table or increase the `dbData.limit` in `config.json` to `"limit": %d,`.'), ansi.bold( load ), ansi.bold( limit ), botIDs, ( limit + 1 ) );
     }
     console.log( 'Initializing bot "load: %s" in database...', load );
     return await createBotDB( newBotConfig );
