@@ -1,5 +1,14 @@
-DO_UPDATE=true
-GET_JSON=false
+declare -A DO_UPDATES=(
+  [default]=true
+  [git_pull]=true
+  [NPM.sync]=true
+  [NPM.install]=true
+  [NPM.prune]=true
+  [NPM.audit]=true
+  [JSON.default]=false
+  [JSON.automatic]=true
+)
+UPDATE_ORDER=( git-pull npm-iup npm-audit )
 START_BOT=true
 
 AGO="hour ago"
@@ -15,95 +24,206 @@ idleMessage() {
   done
 }
 
-defaultState() { if [[ "$1" == "true" ]]; then echo "enabled"; else echo "disabled"; fi }
-printf -v OPT_UPDATE "\n\t* -±update (en|dis)able the update sequence (default: %s)" "$(defaultState "$DO_UPDATE")"
-printf -v OPT_JSON "\n\t* -±json (en|dis)able audit.json creation (default: %s)" "$(defaultState "$GET_JSON")"
-printf -v OPT_START "\n\t* -±start (en|dis)able the bot start sequence (default: %s)" "$(defaultState "$START_BOT")"
-
-printf -v HELP_OPTIONS "%b%b%b" "$OPT_UPDATE" "$OPT_JSON" "$OPT_START"
+defaultState() {
+  if [[ "$1" == "true" ]]; then echo "enabled"; else echo "disabled"; fi
+}
 
 changeState() {
   if [[ "$2" != "$3" ]]; then
-    printf -v "$1" "$3"
+    printf -v "$1" '%s' "$3"
     echo "${1} overridden to ${3^^} by command line parameter: ${4,,}"
   else
     echo "${1} already set to ${3^^}, ignoring command line parameter: ${4,,}"
   fi
 }
 
+setOrder() {
+  local -a NEW_ORDER=()
+  local ITEM
+
+  IFS=',' read -r -a NEW_ORDER <<< "$1"
+
+  if (( ${#NEW_ORDER[@]} == 0 )); then
+    idleMessage "Update order cannot be empty"
+  fi
+
+  for ITEM in "${!NEW_ORDER[@]}"; do
+    NEW_ORDER[$ITEM]="${NEW_ORDER[$ITEM]//[[:space:]]/}"
+    case "${NEW_ORDER[$ITEM]}" in
+      git-pull|npm-iup|npm-audit) ;;
+      *) idleMessage "Unknown update order item '${NEW_ORDER[$ITEM]}'" ;;
+    esac
+  done
+
+  UPDATE_ORDER=( "${NEW_ORDER[@]}" )
+  echo "Update order overridden: ${UPDATE_ORDER[*]}"
+}
+
+printf -v OPT_UPDATE "\n\t* -±update (en|dis)able the update sequence (default: %s)" "$(defaultState "${DO_UPDATES[default]}")"
+printf -v OPT_U_ORDER "\n\t* -update_order define the update sequence order (default: %s)" "${UPDATE_ORDER[*]}"
+printf -v OPT_GIT "\n\t* -±git (en|dis)able pulling latest repo from GitHub (default: %s)" "$(defaultState "${DO_UPDATES[git_pull]}")"
+printf -v OPT_SYNC "\n\t* -±npm-sync (en|dis)able npm synchronization (default: %s)" "$(defaultState "${DO_UPDATES[NPM.sync]}")"
+printf -v OPT_INST "\n\t* -±npm-install (en|dis)able npm install (default: %s)" "$(defaultState "${DO_UPDATES[NPM.install]}")"
+printf -v OPT_PRUNE "\n\t* -±npm-prune (en|dis)able npm prune (default: %s)" "$(defaultState "${DO_UPDATES[NPM.prune]}")"
+printf -v OPT_AUDIT "\n\t* -±npm-audit (en|dis)able npm audit (default: %s)" "$(defaultState "${DO_UPDATES[NPM.audit]}")"
+printf -v OPT_JSON "\n\t* -±json (en|dis)able audit.json creation (default: %s)" "$(defaultState "${DO_UPDATES[JSON.default]}")"
+printf -v OPT_JSON_FS "\n\t* -*json or -/json to force/suppress audit.json creation"
+printf -v OPT_START "\n\t* -±start (en|dis)able the bot start sequence (default: %s)" "$(defaultState "$START_BOT")"
+
+printf -v HELP_OPTIONS "%b%b%b%b%b%b%b%b%b%b" \
+  "$OPT_UPDATE" "$OPT_U_ORDER" "$OPT_GIT" "$OPT_SYNC" "$OPT_INST" \
+  "$OPT_PRUNE" "$OPT_AUDIT" "$OPT_JSON" "$OPT_JSON_FS" "$OPT_START"
+
 while (( $# > 0 )); do
   case "${1,,}" in
-    -+update) changeState "DO_UPDATE" "$DO_UPDATE" true "$1" ;;
-    --update) changeState "DO_UPDATE" "$DO_UPDATE" false "$1" ;;
-    -+json) changeState "GET_JSON" "$GET_JSON" true "$1" ;;
-    --json) changeState "GET_JSON" "$GET_JSON" false "$1" ;;
-    -+start) changeState "START_BOT" "$START_BOT" true "$1" ;;
-    --start) changeState "START_BOT" "$START_BOT" false "$1" ;;
-    -help|--help) printf "%b" "Options:${HELP_OPTIONS}"; idleMessage "Paused for readability" ;;
+    -+update) changeState 'DO_UPDATES[default]' "${DO_UPDATES[default]}" true "$1" ;;
+    --update) changeState 'DO_UPDATES[default]' "${DO_UPDATES[default]}" false "$1" ;;
+
+    -update_order=*|--update-order=*) setOrder "${1#*=}" ;;
+    -update_order|--update-order)
+      shift
+      if (( $# == 0 )); then idleMessage "Missing update order"; fi
+      setOrder "$1"
+      ;;
+
+    -+git) changeState 'DO_UPDATES[git_pull]' "${DO_UPDATES[git_pull]}" true "$1" ;;
+    --git) changeState 'DO_UPDATES[git_pull]' "${DO_UPDATES[git_pull]}" false "$1" ;;
+
+    -+npm-sync) changeState 'DO_UPDATES[NPM.sync]' "${DO_UPDATES[NPM.sync]}" true "$1" ;;
+    --npm-sync) changeState 'DO_UPDATES[NPM.sync]' "${DO_UPDATES[NPM.sync]}" false "$1" ;;
+
+    -+npm-install) changeState 'DO_UPDATES[NPM.install]' "${DO_UPDATES[NPM.install]}" true "$1" ;;
+    --npm-install) changeState 'DO_UPDATES[NPM.install]' "${DO_UPDATES[NPM.install]}" false "$1" ;;
+
+    -+npm-prune) changeState 'DO_UPDATES[NPM.prune]' "${DO_UPDATES[NPM.prune]}" true "$1" ;;
+    --npm-prune) changeState 'DO_UPDATES[NPM.prune]' "${DO_UPDATES[NPM.prune]}" false "$1" ;;
+
+    -+npm-audit) changeState 'DO_UPDATES[NPM.audit]' "${DO_UPDATES[NPM.audit]}" true "$1" ;;
+    --npm-audit) changeState 'DO_UPDATES[NPM.audit]' "${DO_UPDATES[NPM.audit]}" false "$1" ;;
+
+    -+json) changeState 'DO_UPDATES[JSON.default]' "${DO_UPDATES[JSON.default]}" true "$1" ;;
+    --json) changeState 'DO_UPDATES[JSON.default]' "${DO_UPDATES[JSON.default]}" false "$1" ;;
+    -*json)
+      changeState 'DO_UPDATES[JSON.default]' "${DO_UPDATES[JSON.default]}" true "$1"
+      changeState 'DO_UPDATES[JSON.automatic]' "${DO_UPDATES[JSON.automatic]}" true "$1"
+      ;;
+    -/json)
+      changeState 'DO_UPDATES[JSON.default]' "${DO_UPDATES[JSON.default]}" false "$1"
+      changeState 'DO_UPDATES[JSON.automatic]' "${DO_UPDATES[JSON.automatic]}" false "$1"
+      ;;
+
+    -+start) changeState 'START_BOT' "$START_BOT" true "$1" ;;
+    --start) changeState 'START_BOT' "$START_BOT" false "$1" ;;
+
+    -help|--help)
+      printf "%b" "Options:${HELP_OPTIONS}\n"
+      idleMessage "Paused for readability"
+      ;;
     *) idleMessage "Command line passed an unknown argument of '$1'" ;;
   esac
   shift
 done
 
-printf "Startup Process Initiated…\n" &&
-printf "# **Startup Process Initiated**:\n" > bash-log.md
-
-if [[ "$DO_UPDATE" == "true" ]]; then
-  echo "Starting updates…"
-  printf "## **Starting updates**:\n" >> bash-log.md
-
+gitPull() {
   echo "Processing 'git pull'…"
   printf "### **Processing 'git pull'**:\n" >> bash-log.md
-  if [[ -d .git ]]; then
+
+  if [[ ! -d .git || "${DO_UPDATES[git_pull]}" != "true" ]]; then
+    if [[ ! -d .git ]]; then SKIP_REASON="'.git' folder is missing"; else SKIP_REASON="Git updates are disabled"; fi
+    printf "\t…skipped updating bot files because ${SKIP_REASON}.\n"
+    printf "…skipped updating bot files because ${SKIP_REASON}.\n" >> bash-log.md
+  else
     git pull >> bash-log.md 2>&1 &&
     printf "\t…'git pull' completed.\n" &&
     printf "'git pull' completed.\n" >> bash-log.md ||
     idleMessage "'git pull' failed"
-  else
-    printf "\t…skipped updating bot files from GitHub because '.git' folder is missing.\n"
-    printf "…skipped updating bot files from GitHub because '.git' folder is missing.\n" >> bash-log.md
-  fi
 
-  echo "Processing npm updates from 'package.json'…"
-  printf "\n### **Processing npm updates from 'package.json'**:\n" >> bash-log.md
-  if [[ -f package.json ]]; then
+    if [[ -d .github ]]; then
+      rm -rf .github 2>&1 &&
+      printf "\t…GitHub workflow files removed from host.\n" &&
+      printf "GitHub workflow files removed from host.\n" >> bash-log.md
+    fi
+  fi
+}
+
+npmInstall() {
+  if [[ "${DO_UPDATES[NPM.install]}" == "true" ]]; then
     printf "\t…'npm install --no-fund --no-audit' started:\n"
-    printf "#### **npm install**:" >> bash-log.md &&
+    printf "#### **npm install**:\n" >> bash-log.md
     npm install --no-fund --no-audit >> bash-log.md 2>&1 &&
     printf "\t\t…'npm install --no-fund --no-audit' completed.\n" &&
-    printf "…npm install completed.\n" >> bash-log.md &&
-    printf "\t…'npm prune --no-fund --no-audit' started:\n" &&
-    printf "\n#### **npm prune**:" >> bash-log.md &&
+    printf "…npm install completed.\n" >> bash-log.md ||
+    idleMessage "Failed to run npm install"
+  fi
+}
+
+npmPrune() {
+  if [[ "${DO_UPDATES[NPM.prune]}" == "true" ]]; then
+    printf "\t…'npm prune --no-fund --no-audit' started:\n"
+    printf "\n#### **npm prune**:\n" >> bash-log.md
     npm prune --no-fund --no-audit >> bash-log.md 2>&1 &&
     printf "\t\t…'npm prune --no-fund --no-audit' completed.\n" &&
     printf "…npm prune completed.\n" >> bash-log.md ||
-    idleMessage "Failed to update packages"
+    idleMessage "Failed to run npm prune"
+  fi
+}
 
-    printf "\t…'npm audit' started:" &&
-    printf "\n#### **npm audit**:\n" >> bash-log.md &&
+npmAudit() {
+  if [[ "${DO_UPDATES[NPM.sync]}" == "true" && "${DO_UPDATES[NPM.audit]}" == "true" ]]; then
+    printf "\t…'npm audit' started:\n"
+    printf "\n#### **npm audit**:\n" >> bash-log.md
+
     if npm audit >> bash-log.md 2>&1; then
-      printf "\t\t…'npm audit' completed.\n" &&
+      printf "\t\t…'npm audit' completed.\n"
       printf "…npm audit completed.\n" >> bash-log.md
     else
-      if [[ "$GET_JSON" == "false" ]]; then
-        G_JSON_OR=" and is overriding 'GET_JSON=false'"
-        GET_JSON=true
+      if [[ "${DO_UPDATES[JSON.default]}" == "false" && "${DO_UPDATES[JSON.automatic]}" == "true" ]]; then
+        G_JSON_OR=" and is overriding 'DO_UPDATES[JSON.default]=false'"
+        DO_UPDATES[JSON.default]=true
       fi
-      printf "\t\t…npm audit returned a nonzero exit code${G_JSON_OR}.\n" &&
-      printf "…npm audit returned a nonzero exit code${G_JSON_OR}.\n" >> bash-log.md
+
+      printf "\t\t…'npm audit' returned a nonzero exit code${G_JSON_OR}.\n"
+      printf "…'npm audit' returned a nonzero exit code${G_JSON_OR}.\n" >> bash-log.md
     fi
 
-    if [[ "$GET_JSON" == "true" ]]; then
-      printf "\t…'npm audit > json' started:\n" &&
-      printf "\n### **npm audit > json**:\n" >> bash-log.md &&
+    if [[ "${DO_UPDATES[JSON.default]}" == "true" ]]; then
+      printf "\t…'npm audit --json' started:\n"
+      printf "\n### **npm audit --json**:\n" >> bash-log.md
       npm audit --json > npm-audit.json || true
-      printf "\t\t…'npm audit > json' completed.\n" &&
-      printf "…npm audit > json completed.\n" >> bash-log.md
+      printf "\t\t…'npm audit --json' completed.\n"
+      printf "…'npm audit --json' completed.\n" >> bash-log.md
     fi
-  else
-    printf "\t…skipped updating bot npm environment because 'package.json' is missing.\n"
-    printf "…skipped updating bot npm environment because 'package.json' is missing.\n" >> bash-log.md
   fi
+}
+
+npmDoSync() {
+  echo "Processing npm updates from 'package.json'…"
+  printf "\n### **Processing npm updates from 'package.json'**:\n" >> bash-log.md
+
+  if [[ ! -f package.json || "${DO_UPDATES[NPM.sync]}" != "true" ]]; then
+    if [[ ! -f package.json ]]; then SKIP_REASON="'package.json' is missing"; else SKIP_REASON="it is disabled"; fi
+    printf "\t…skipped npm synchronization because ${SKIP_REASON}.\n"
+    printf "…skipped npm synchronization because ${SKIP_REASON}.\n" >> bash-log.md
+  else
+    npmInstall
+    npmPrune
+  fi
+}
+
+printf "Startup Process Initiated…\n" &&
+printf "# **Startup Process Initiated**:\n" > bash-log.md
+
+if [[ "${DO_UPDATES[default]}" == "true" ]]; then
+  echo "Starting updates…"
+  printf "## **Starting updates**:\n" >> bash-log.md
+
+  for U_PROCESS in "${UPDATE_ORDER[@]}"; do
+    case "$U_PROCESS" in
+      git-pull) gitPull ;;
+      npm-iup) npmDoSync ;;
+      npm-audit) npmAudit ;;
+    esac
+  done
 else
   echo "Skipping updates…"
   printf "Skipping updates…\n" >> bash-log.md
@@ -157,11 +277,11 @@ if [[ "$START_BOT" == "true" ]]; then
     printf "…skipped starting bot because 'index.js' is missing.\n" >> bash-log.md
     idleMessage "Unable to start bot as 'index.js' is missing"
   fi
-elif [[ "$DO_UPDATE" == "true" ]]; then
+elif [[ "${DO_UPDATES[default]}" == "true" ]]; then
   idleMessage "Update only process completed"
+
 else
   echo "Skipping starting bot…"
   printf "Skipping starting bot…\n" >> bash-log.md
 fi
-
 idleMessage "all processes completed"
