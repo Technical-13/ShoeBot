@@ -28,7 +28,7 @@
       }
     },
     { "//": "&Flag Pole    : disabled (flgpl)",
-      "Enabled": false,
+      "Enabled": "true",
       "idn": "flgpl",
       "Name": "Flag Pole",
       "Platforms": {
