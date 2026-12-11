@@ -3,7 +3,7 @@ const mongoose = require( 'mongoose' );
 mongoose.set( 'strictQuery', false );
 const mongo = { mongoose: mongoose };
 mongo.isDoc = value => value instanceof mongoose.Document;
-mongo.isObjectID = value => value instanceof mongoose.Types.ObjectID;
+mongo.isObjectId = value => value instanceof mongoose.Types.isObjectId;
 mongo.isSubDoc = value => value instanceof mongoose.Types.Subdocument;
 const bot = require( process.cwd() );
 const { ansi, buildPath, env, Err, secrets } = bot;
