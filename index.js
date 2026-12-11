@@ -50,7 +50,7 @@ const bot = {
 //  bbeg: require( zettel.bbeg.path ),
   buildPath: buildPath,
   config: require( zettel.config.path ),
-  djs: require( 'discord.js' ),
+//  djs: require( 'discord.js' ),
   e: fs.statSync( './package.json' ).birthtime,
   env: process.env,
   Err: Err,
