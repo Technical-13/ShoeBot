@@ -1,6 +1,6 @@
 const modData = { ext: 'js', name: 'configSanitizer', platform: 'methods', type: 'mongodb' };
 const bot = require( process.cwd() );
-const { buildPath, chalk, utils } = bot;
+const { ansi, buildPath, utils } = bot;
 const { asBoolean, isPlainObject } = utils;
 
 /** Recursively filters data using a field whitelist.
@@ -34,16 +34,16 @@ const pick = ( data, fields ) => {
 const logError = ( reason, name ) => {
   switch ( reason ) {
     case 'notArrayPlatform' :
-      console.log( chalk.yellow( 'Platform data in %s was not an array for: %s' ), buildPath( modData ).path, name );
+      console.log( ansi.caution( 'Platform data in %s was not an array for: %s' ), buildPath( modData ).path, name );
       break;
     case 'notObjectPersona' :
-      console.log( chalk.yellow( 'Persona data in %s was not an object.' ), buildPath( modData ).path );
+      console.log( ansi.caution( 'Persona data in %s was not an object.' ), buildPath( modData ).path );
       break;
     case 'notObjectPlatforms' :
-      console.log( chalk.yellow( 'Platforms data in %s was not an object.' ), buildPath( modData ).path );
+      console.log( ansi.caution( 'Platforms data in %s was not an object.' ), buildPath( modData ).path );
       break;
     case 'unknown' :
-      console.log( chalk.yellow( 'Unknown platform detected in %s: %s' ), buildPath( modData ).path, name );
+      console.log( ansi.caution( 'Unknown platform detected in %s: %s' ), buildPath( modData ).path, name );
       break;
   }
 };

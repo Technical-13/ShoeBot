@@ -1,7 +1,7 @@
 const path = require( 'path' );
 const root = process.cwd();
 const modData = { ext: 'js', file: 'buildPath.js', group: 'Utilities', name: 'buildPath', path: path.resolve( root, 'functions/Utilities/buildPath.js' ), type: 'functions' };
-const chalk = require( 'chalk' );
+const ansi = require( '../ansi.js' );
 
 /**
  * Loaded into bot.buildPath in index.js.
@@ -56,7 +56,7 @@ module.exports = ( objPath = {} ) => {
   if ( typeof group === 'string' ) { pathBuilder.push( group ); }
   if ( Array.isArray( group ) || Array.isArray( groups ) ) {
     const groupW = [ ...( Array.isArray( group ) ? group : [] ), ...( Array.isArray( groups ) ? groups : [] ) ];
-    if ( groupW.length === 0 ) { console.log( chalk.redBright( 'Empty array received in %o:\n%o' ), modData, objPath ); }
+    if ( groupW.length === 0 ) { console.log( ansi.warn( 'Empty array received in %o:\n%o' ), modData, objPath ); }
     else {
       if ( groupW.length === 1 ) { console.info( 'Single item array received in %o:\n%o', modData, objPath ); }
       groupW.forEach( ( g, i ) => {
@@ -76,8 +76,8 @@ module.exports = ( objPath = {} ) => {
   const dateiendung = typeof ext === 'string' ? '.' + ext : '';
   if ( !isNamelessExtHiddenFilename && !dateiname && dateiendung ) {
     console.log(
-      chalk.redBright( '%sension provided without file%s creating a pseudo hidden filename of "%s" - please check your code.' ),
-      chalk.bold( 'ext' ), chalk.bold( 'name' ), dateiendung
+      ansi.warn( '%sension provided without file%s creating a pseudo hidden filename of "%s" - please check your code.' ),
+      ansi.bold( 'ext' ), ansi.bold( 'name' ), dateiendung
     );
   }
   const file = dateiname + dateiendung || null;
@@ -86,7 +86,7 @@ module.exports = ( objPath = {} ) => {
   const relative = path.relative( root, res );
   if ( relative === '..' || relative.startsWith( '..' + path.sep ) || path.isAbsolute( relative ) ) {
     console.log(
-      chalk.redBright( '%s is returning the root path because parameters resulted in an invalid path:\n%o' ),
+      ansi.warn( '%s is returning the root path because parameters resulted in an invalid path:\n%o' ),
       modData.path, { bFile: file, bPath: res, ...objPath }
     );
     res = root;

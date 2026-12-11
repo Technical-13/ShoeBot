@@ -1,6 +1,6 @@
 const modData = { ext: 'js', name: 'clientDiscord', type: 'functions' };
 const bot = require( process.cwd() );
-const { chalk, config, djs, env, fs } = bot;
+const { ansi, config, djs, env, fs } = bot;
 const { discord } = config;
 const { Client, Collection, GatewayIntentBits, Partials } = djs;
 const { token } = env;
@@ -38,5 +38,5 @@ module.exports = async ( persona ) => {
 
     if ( isConnected ) { return client; }
   }
-  catch ( errObject ) { console.error( 'Uncaught error in %s:\n\t%s', chalk.hex( '#FFA500' ).bold( buildPath( modData ).path ), errObject.stack ); }
+  catch ( errObject ) { console.error( 'Uncaught error in %s:\n\t%s', ansi.path( buildPath( modData ).path ), errObject.stack ); }
 }

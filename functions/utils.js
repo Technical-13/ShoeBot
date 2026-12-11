@@ -1,5 +1,5 @@
 const modData = { ext: 'js', name: 'utils', type: 'functions' };
-const chalk = require( 'chalk' );
+const ansi = require( './ansi.js' );
 const buildPath = require( './Utilities/buildPath.js' );
 
 /**
@@ -44,8 +44,8 @@ module.exports = () => {
       try { return require( value ); }
       catch ( fileError ) {
         const errMsg = modPaths.utils + ':getJSON() failed to get a valid ' + value + ' file';
-        console.log( chalk.bold.redBright( errMsg + '.' ) );
-        console.error( chalk.bold.redBright( errMsg + ':\n\t%o' ), fileError );
+        console.log( ansi.error( errMsg + '.' ) );
+        console.error( ansi.error( errMsg + ':\n\t%o' ), fileError );
         return {};
       }
     },

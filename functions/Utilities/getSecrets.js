@@ -1,5 +1,5 @@
 const modData = { ext: 'js', group: 'Utilities', name: 'getSecrets', type: 'functions' };
-const chalk = require( 'chalk' );
+const ansi = require( '../ansi.js' );
 const utils = require( '../utils.js' )();
 const { buildPath, isPlainObject } = utils;
 
@@ -24,9 +24,9 @@ module.exports = ( strPersona ) => {
       if ( !Object.prototype.hasOwnProperty.call( obj, segment ) ) { obj[ segment ] = {}; }
       else if ( !isPlainObject( obj[ segment ] ) ) {
         const warning = 'Environment key `%s` may be malformed; detected type `%s` instead of `plain object`';
-        const detectedType = chalk.bold( Array.isArray( obj[ segment ] ) ? 'array' : obj[ segment ] === null ? 'null' : typeof obj[ segment ] );
-        console.log( '%s ' + warning + '.', chalk.bold.yellow( '[WARNING]' ), chalk.bold( key ), detectedType );
-        console.warn( warning + ' in %s.', chalk.bold( key ), detectedType, chalk.hex( 'FFA500' ).bold( buildPath( modData ).path ) );
+        const detectedType = ansi.bold( Array.isArray( obj[ segment ] ) ? 'array' : obj[ segment ] === null ? 'null' : typeof obj[ segment ] );
+        console.log( '%s ' + warning + '.', ansi.caution( '[WARNING]' ), ansi.bold( key ), detectedType );
+        console.warn( warning + ' in %s.', ansi.bold( key ), detectedType, ansi.path( buildPath( modData ).path ) );
         obj[ segment ] = {};
       }
       return obj[ segment ];

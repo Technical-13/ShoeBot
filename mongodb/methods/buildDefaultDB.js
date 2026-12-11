@@ -44,7 +44,7 @@ module.exports = () => {
     };
   }
   catch ( builderError ) {
-    console.log( chalk.brightRed( 'Failed to %s:\n%o' ), buildPath( modData ).path, builderError );
+    console.log( ansi.warn( 'Failed to %s:\n%o' ), ansi.path( buildPath( modData ).path ), builderError );
     return {
       _id: 'Error',
       Backup: {

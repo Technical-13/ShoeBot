@@ -5,7 +5,7 @@ const mongo = { mongoose: mongoose };
 mongo.isDoc = value => value instanceof mongoose.Document;
 mongo.isSubDoc = value => value instanceof mongoose.Types.Subdocument;
 const bot = require( process.cwd() );
-const { buildPath, chalk, env, Err, secrets } = bot;
+const { ansi, buildPath, env, Err, secrets } = bot;
 const { Core } = secrets;
 const z = {
   methods: {
@@ -27,17 +27,17 @@ const getBotConfig = require( z.methods.getBotConfig.path );
 module.exports = async () => {
   try {
     if ( !Core.DB.credentials ) {// log error to console then throw new Err() }
-      console.log( '%s Please add it and try again.', chalk.bold.redBright( 'mongodb authentication credential string missing from .env file.' ) );
+      console.log( '%s Please add it and try again.', ansi.error( 'mongodb authentication credential string missing from .env file.' ) );
       throw new Err( 'MongoDB authentication credentials missing.', { wasCaught: true } );
     }
     else {// log success to console and also send it to stderr for future logging. }
-      console.log( chalk.bold.greenBright( 'MongoDB authentication credentials found!' ) );
-      console.warn( chalk.bold.greenBright( 'MongoDB authentication credentials found!' ) );
+      console.log( ansi.success( 'MongoDB authentication credentials found!' ) );
+      console.warn( ansi.success( 'MongoDB authentication credentials found!' ) );
     }
     bot.db = { config: {}, connection: {} };
     await mongoose.connect( Core.DB.credentials, { dbName: 'ALPHA-EoD' } ).then( async () => {// log success to console and also send it to stderr for future logging. } )
-      console.log( chalk.greenBright( 'Connected bot to MongoDB.' ) );
-      console.warn( chalk.greenBright( 'Connected bot to MongoDB.' ) );
+      console.log( ansi.success( 'Connected bot to MongoDB.' ) );
+      console.warn( ansi.success( 'Connected bot to MongoDB.' ) );
       bot.db.config = await getBotConfig();
     } )
     .catch( errConnect => { throw new Err( 'Failed to connect bot to MongoDB.', { caughtErr: errConnect, errBot: { wasCaught: true } } ); } );
@@ -45,7 +45,7 @@ module.exports = async () => {
   }
   catch ( errObject ) {
     if ( !errObject.errBot?.wasCaught ) {
-      console.log( 'Uncaught error in %s:\n\t%s', chalk.hex( '#FFA500' ).bold( buildPath( modData ).path ), errObject.stack );
+      console.log( ansi.warn( 'Uncaught error in %s:\n\t%s' ), ansi.path( buildPath( modData ).path ), errObject.stack );
     }
     throw new Err( 'Failed to initialize database.', errObject );
   }

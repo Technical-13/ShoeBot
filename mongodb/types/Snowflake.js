@@ -2,7 +2,7 @@ const modData = { ext: 'js', name: 'Snowflake', platform: 'mongodb', type: 'type
 const mongoose = require( 'mongoose' );
 const path = require( 'path' );
 const bot = require( process.cwd() );
-const { chalk, z } = bot;
+const { ansi, z } = bot;
 const PF = require( z.json.path + '/snowflakeEpochs.json' );
 const isPlainObject = obj => obj !== null && typeof obj === 'object' && Object.getPrototypeOf( obj ) === Object.prototype;
 
@@ -18,14 +18,14 @@ class Snowflake extends mongoose.SchemaType {
       val = val.value;
     }
     try {
-      if ( !/^\d{1,25}$/.test( val ) ) { throw new Error( 'Snowflake: "' + chalk.bold( val ) + '" is not a numeric ID string.' ); }
+      if ( !/^\d{1,25}$/.test( val ) ) { throw new Error( 'Snowflake: "' + ansi.bold( val ) + '" is not a numeric ID string.' ); }
       const P = PF[ platform ];
-      if ( !P ) { throw new Error( 'Snowflake: Unknown platform configuration "' + chalk.bold( platform ) + '".' ); }
+      if ( !P ) { throw new Error( 'Snowflake: Unknown platform configuration "' + ansi.bold( platform ) + '".' ); }
       const max = ( ( ( BigInt( Date.now() ) - BigInt( P.epoch ) ) << 22n ) | 0x3FFFFFn );
       const min = BigInt( P.min || '0' );
       const bintSF = BigInt( val );
       if ( min <= bintSF && bintSF <= max ) { return val; }
-      throw new Error( 'Snowflake: "' + val + '" is not a valid ' + chalk.bold( platform ) + ' snowflake.' );
+      throw new Error( 'Snowflake: "' + val + '" is not a valid ' + ansi.bold( platform ) + ' snowflake.' );
     }
     catch ( e ) {
       throw new mongoose.Error.CastError( 'Snowflake', val, this.path, new Error( e.message ) );

@@ -20,14 +20,14 @@
  */
 const modData = { ext: 'js', name: 'index' };
 require( 'dotenv' ).config();
-const chalk = require( 'chalk' );
+const ansi = require( './functions/ansi.js' );
 const fs = require( 'fs' );
 const utils = require( './functions/utils.js' )();
 const { buildPath, getSecrets, isPlainObject } = utils;
 const Err = require( buildPath( { ext: 'js', name: 'Err', type: 'functions' } ).path );
 const envStats = fs.existsSync( './.env' ) ? fs.statSync( './.env' ) : null;
 if ( !envStats?.isFile() || envStats.size < 1 ) { throw new Err( 'Start aborted.', { cause: 'Missing or empty «root»/.env file.' } ); }
-else { const yayMsg = chalk.bold.greenBright( 'Found non-empty «root»/.env file.' ); console.log( yayMsg ); console.warn( yayMsg ); }
+else { const yayMsg = ansi.success( 'Found non-empty «root»/.env file.' ); console.log( yayMsg ); console.warn( yayMsg ); }
 const zettel = {
 //  bbeg: buildPath( { ext: 'js', name: 'errorHandler', type: 'functions' } ),
   config: buildPath( { ext: 'json', name: 'config' } ),
@@ -45,10 +45,10 @@ const zettel = {
 };
 const { EventEmitter } = require( 'events' );
 const bot = {
+  ansi: ansi,
   ascii: require( 'ascii-table' ),
 //  bbeg: require( zettel.bbeg.path ),
   buildPath: buildPath,
-  chalk: chalk,
   config: require( zettel.config.path ),
   djs: require( 'discord.js' ),
   e: fs.statSync( './package.json' ).birthtime,
@@ -72,7 +72,7 @@ const getDatabaseVersions = ( group ) => {
       let newDate = new Date( value );
       if ( Number.isNaN( newDate.getTime() ) ) {
         newDate = new Date( 0 );
-        console.log( chalk.redBright( 'config.dbData.ver.%s value of `%o` could not be coerced into a valid Date.\n\tDefaulting to %o' ), key, value, newDate );
+        console.log( ansi.warn( 'config.dbData.ver.%s value of `%o` could not be coerced into a valid Date.\n\tDefaulting to %o' ), key, value, newDate );
       }
       config.dbData.ver[ key ] = newDate;
     }
@@ -86,15 +86,15 @@ getDatabaseVersions( config.dbData.ver );
 // Personas.forEach( ego => { if ( ego.enabled ) { iDiscoBots.push( ego.idn ); } } );
 
 require( z.initDB.path )().then( async () => {
-  console.log( chalk.bold.greenBright( 'Database initialization sequence completed successfully.' ) );
-  console.warn( chalk.bold.greenBright( 'Database initialization sequence completed successfully.' ) );
+  console.log( ansi.success( 'Database initialization sequence completed successfully.' ) );
+  console.warn( ansi.success( 'Database initialization sequence completed successfully.' ) );
 
 /*  const discord = {};
   for ( const sEgo of iDiscoBots ) {
     const persona = Personas.find( p => p.idn === sEgo );
     discord[ sEgo ] = await dClient( persona );
     if ( !discord[ sEgo ] ) {
-      console.log( '%s %s', chalk.hex( '#CC0000' )( 'Failed to initialize Discord client:' ), chalk.hex( '#FF5555' ).bold( persona.botName ) );
+      console.log( '%s %s', ansi.error( 'Failed to initialize Discord client:' ), ansi.persona( persona.botName ) );
     }
   }
   bot.discord = discord;//*/

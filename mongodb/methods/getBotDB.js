@@ -1,6 +1,6 @@
 const modData = { ext: 'js', name: 'getBotDB', platform: 'methods', type: 'mongodb' };
 const bot = require( process.cwd() );
-const { buildPath, chalk, config, env, Err, z } = bot;
+const { ansi, buildPath, config, env, Err, z } = bot;
 const { i18n } = z;
 const botLangs = require( buildPath( { ...i18n, ext: 'js', name: 'getLanguages' } ).path )();
 const botConfig = require( buildPath( { ...modData, group: 'Bot', name: 'BotConfig', platform: 'models' } ).path );
@@ -103,7 +103,7 @@ module.exports = async () => {
   }
   catch ( errObject ) {
     if ( !errObject.errBot?.wasCaught ) {
-      console.log( chalk.redBright( 'Uncaught error in %s:\n\t%s' ), chalk.hex( '#FFA500' ).bold( buildPath( modData ).path ), errObject.stack );
+      console.log( ansi.warn( 'Uncaught error in %s:\n\t%s' ), ansi.path( buildPath( modData ).path ), errObject.stack );
     }
     throw new Err( 'Unable to initialize bot database.', errObject );
   }

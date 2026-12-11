@@ -1,6 +1,6 @@
 const modData = { ext: 'js', name: 'updateBotDB', platform: 'methods', type: 'mongodb' };
 const bot = require( process.cwd() );
-const { buildPath, chalk } = bot;
+const { ansi, buildPath } = bot;
 const sanitize = require( buildPath( { ...modData, name: 'updateSanitizer' } ).path );
 
 /**
@@ -38,7 +38,7 @@ module.exports = ( curr, result, botIDs ) => {
     return result;
   }
   catch ( updaterError ) {
-    console.log( chalk.brightRed( 'Failed to %s:\n%o' ), buildPath( modData ).path, updaterError );
+    console.log( ansi.warn( 'Failed to %s:\n%o' ), ansi.path( buildPath( modData ).path ), updaterError );
     return { _id: 'Error-' + ( botIDs.filter( id => id.startsWith( 'Error' ) ) ).length + 1, Backup: { Config: {
       CachedString: JSON.stringify( { stack: updaterError.stack, string: updaterError.toString(), } ),
       LastModifiedAt: new Date(), }, },  Name: 'Failed Default Database Build', Verbosity: 5, Version: new Date(),
