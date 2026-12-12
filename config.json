@@ -27,7 +27,6 @@
         } ]
       }
     },
-    "INVALID PERSONA TEST",
     { "//": "&Flag Pole    : disabled (flgpl)",
       "Enabled": "true",
       "idn": "flgpl",

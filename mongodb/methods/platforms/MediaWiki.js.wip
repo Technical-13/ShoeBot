@@ -1,0 +1,48 @@
+const modData = { ext: 'js', group: 'platforms', name: 'MediaWiki', platform: 'methods', type: 'mongodb' };
+const bot = require( process.cwd() );
+const { sanitizer } = bot.mongo;
+
+/** Sanitizes MediaWiki platform configuration data.
+ *
+ * Filters API location, authentication methods and credentials, session and token information, group membership, and owner/account details.
+ *
+ * @param { Object[] } data The MediaWiki configuration entries to sanitize.
+ * @returns { Object[] } The sanitized MediaWiki configuration entries.
+ */
+/* const mediawiki = data => {
+  return pick( data, {
+    ApiURL: true,
+    Authentication: {
+      Methods: {
+        BotPasswords: true,
+        BrowserAutomation: true,
+        ClientLogin: true,
+        MainAccountLogin: true,
+        OAuth: {
+          Version: true,
+        },
+      },
+      Password: true,
+      PreferenceList: true,
+      Session: {
+        AuthenticatedAt: true,
+        Cookie: true,
+      },
+      Tokens: {
+        CSRF: true,
+        RetrievedAt: true,
+      },
+    },
+    Groups: true,
+    Owner: {
+      Groups: true,
+      Registration: true,
+      UserID: true,
+      Username: true,
+    },
+    Registration: true,
+    UserID: true,
+    Username: true,
+    WikiName: true,
+  } );
+};//*/

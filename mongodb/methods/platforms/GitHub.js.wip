@@ -1,0 +1,62 @@
+const modData = { ext: 'js', group: 'platforms', name: 'GitHub', platform: 'methods', type: 'mongodb' };
+const bot = require( process.cwd() );
+const { sanitizer } = bot.mongo;
+
+/** Sanitizes GitHub platform configuration data.
+ *
+ * Filters repository branch information, issue and pull request details, account credentials, user identifiers, and workflow information.
+ *
+ * @param { Object[] } data The GitHub configuration entries to sanitize.
+ * @returns { Object[] } The sanitized GitHub configuration entries.
+ */
+/*const github = data => {
+  return pick( data, {
+    Branches: [ {
+      Default: true,
+      LastCommit: true,
+      Name: true,
+      Protected: true,
+      URL: true,
+    } ],
+    Credentials: {
+      AccessToken: true,
+      AuthenticatedAt: true,
+      ExpiresAt: true,
+      RefreshToken: true,
+      Scopes: true,
+      Type: true,
+    },
+    Issues: [ {
+      Assignee: true,
+      Author: true,
+      BlockedBy: true,
+      Blocking: true,
+      ClosedAt: true,
+      ClosedReason: true,
+      CreatedAt: true,
+      IssueID: true,
+      Labels: true,
+      Number: true,
+      MergedOn: true,
+      Milestone: true,
+      PullRequest: true,
+      State: true,
+      Status: true,
+      Title: true,
+      Type: true,
+      UpdatedOn: true,
+      URL: true,
+    } ],
+    UserID: true,
+    Username: true,
+    Workflows: [ {
+      LastRunAt: true,
+      LastRunStatus: true,
+      Name: true,
+      Path: true,
+      State: true,
+      URL: true,
+      WorkflowID: true,
+    } ],
+  } );
+};//*/

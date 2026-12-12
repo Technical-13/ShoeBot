@@ -1,0 +1,39 @@
+const modData = { ext: 'js', group: 'platforms', name: 'Facebook', platform: 'methods', type: 'mongodb' };
+const bot = require( process.cwd() );
+const { sanitizer } = bot.mongo;
+
+/** Sanitizes Facebook platform configuration data.
+ *
+ * Filters Facebook account details, credentials, profile information, verification status, synchronization metadata, and account metrics.
+ *
+ * @param { Object[] } data The Facebook configuration entries to sanitize.
+ * @returns { Object[] } The sanitized Facebook configuration entries.
+ */
+/*const facebook = data => {
+  return pick( data, {
+    AccountCreatedAt: true,
+    Credentials: {
+      AccessToken: true,
+      AuthenticatedAt: true,
+      ExpiresAt: true,
+      RefreshToken: true,
+      Scopes: true,
+      Type: true,
+    },
+    Description: true,
+    LastSyncedAt: true,
+    Metrics: {
+      Followers: true,
+      Likes: true,
+      Posts: true,
+    },
+    Name: true,
+    ProfileImageURL: true,
+    ProfileURL: true,
+    Type: true,
+    UserID: true,
+    Username: true,
+    Verified: true,
+    VerifiedType: true,
+  } );
+};//*/

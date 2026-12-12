@@ -1,0 +1,41 @@
+const modData = { ext: 'js', group: 'platforms', name: 'TwitterX', platform: 'methods', type: 'mongodb' };
+const bot = require( process.cwd() );
+const { sanitizer } = bot.mongo;
+
+/** Sanitizes Twitter/X platform configuration data.
+ *
+ * Filters account details, credentials, profile information, location, verification status, synchronization metadata, and account metrics.
+ *
+ * @param { Object[] } data The Twitter/X configuration entries to sanitize.
+ * @returns { Object[] } The sanitized Twitter/X configuration entries.
+ */
+/* const twitterX = data => {
+  return pick( data, {
+    AccountCreatedAt: true,
+    Credentials: {
+      AccessToken: true,
+      AuthenticatedAt: true,
+      ExpiresAt: true,
+      RefreshToken: true,
+      Scopes: true,
+      TokenSecret: true,
+    },
+    Description: true,
+    LastSyncedAt: true,
+    Location: true,
+    Metrics: {
+      Followers: true,
+      Following: true,
+      Listed: true,
+      Tweets: true,
+    },
+    Name: true,
+    ProfileImageURL: true,
+    ProfileURL: true,
+    Protected: true,
+    UserID: true,
+    Username: true,
+    Verified: true,
+    VerifiedType: true,
+  } );
+};//*/

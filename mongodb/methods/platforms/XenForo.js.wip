@@ -1,0 +1,11 @@
+const modData = { ext: 'js', group: 'platforms', name: 'XenForo', platform: 'methods', type: 'mongodb' };
+const bot = require( process.cwd() );
+const { sanitizer } = bot.mongo;
+
+/** Placeholder for XenForo platform configuration sanitation.
+ *
+ * No filtering or transformation has been implemented yet.
+ *
+ * @returns { undefined } No sanitized data is currently returned.
+ */
+// const xenforo = () => {};
