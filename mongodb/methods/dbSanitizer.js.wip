@@ -94,67 +94,6 @@ const mergeDefinedData = ( definedData, defaultData ) => {
   return defaultData;
 };
 
-/** Sanitizes a persona and its platform configuration.
- * Rejects non-plain-object persona data with a warning.
- * Coerces Enabled to a boolean, retains Name, and merges persona platform settings over a cleaned clone of the global platform defaults before platform sanitation.
- *
- * @param { Object } data The persona configuration to sanitize.
- * @param { Object } [ defaults ] The global platform configuration to inherit.
- * @returns { Object } The sanitized persona, or an empty object for invalid input.
- */
-const persona = ( data, defaults ) => {
-  if ( !isPlainObject( data ) ) { logError( 'notObjectPersona' ); return {}; }
-  const defaultData = getCleanDefault( isPlainObject( defaults ) ? defaults : {} );
-  const definedData = isPlainObject( data.Platforms ) ? data.Platforms : {};
-  const platformData = mergeDefinedData( definedData, defaultData );
-  return {
-    Enabled: asBoolean( data.Enabled ),
-    Name: data.Name,
-    Platforms: platforms( platformData ),
-  };
-};
-
-/** Sanitizes the platform configurations for a persona or the bot.
- *
- * Iterates through the supplied platform entries and delegates sanitation to the appropriate platform handler.
- *
- * @param { Object<string, Object[]> } data The platform configurations to sanitize.
- * @returns { Object<string, Object[]> } The sanitized platform configurations.
- */
-const platforms = data => {
-  if ( !isPlainObject( data ) ) { logError( 'notObjectPlatforms' ); return {}; }
-  return Object.fromEntries(
-    Object.entries( data ).map( ( [ name, entries ] ) => [ name, platform( name, entries ), ] )
-  );
-};
-
-/** Sanitizes configuration entries for a specific platform.
- *
- * Validates the platform data and dispatches it to the corresponding platform-specific sanitation handler.
- *
- * @param { string } name The platform name.
- * @param { Object[] } data The configuration entries for that platform.
- * @returns { Object[] } The sanitized platform configuration entries.
- */
-const platform = ( name, data ) => {
-  if ( !Array.isArray( data ) ) { logError( 'notArrayPlatform', name ); return []; }
-/* TEMPORARY - THESE ARE KNOWN, JUST NOT READY //*/
-  const tbdPlatforms = [ 'Facebook', 'GitHub', 'IRC', 'MediaWiki', 'TwitterX', 'XenForo' ];// TEMPORARY - THESE ARE KNOWN, JUST NOT READY
-  if ( tbdPlatforms.indexOf( name ) !== -1 ) { name = 'TBD'; }// TEMPORARY - THESE ARE KNOWN, JUST NOT READY
-/* TEMPORARY - THESE ARE KNOWN, JUST NOT READY //*/
-  switch ( name ) {
-    case 'Discord': return discord( data );
-    case 'TBD': return [];// TEMPORARY - BELOW PLATFORMS ARE KNOWN, JUST NOT READY
-    // case 'Facebook': return facebook( data );
-    // case 'GitHub': return github( data );
-    // case 'IRC': return irc( data );
-    // case 'MediaWiki': return mediawiki( data );
-    // case 'TwitterX': return twitterX( data );
-    // case 'XenForo': return xenforo( data );
-    default: logError( 'unknown', name ); return [];
-  }
-};
-
 /** Generates and caches a structured diff between two configuration values.
  *
  * @description
@@ -271,7 +210,85 @@ const mergeDiffs = ( result, merge ) => {
   return result;
 };
 
-/** Reconciles one configuration section with its current configuration.
+/** Combines static and command-added contacts into a single array.
+ *
+ * @description
+ * Retrieves the static contacts from contacts.json and sorts them by ID in ascending order.
+ *
+ * Contacts without an ID are treated as command-added contacts and appended after the static contacts, preserving their existing order.
+ *
+ * Filters out empty objects. Mongoose documents are converted to plain objects for the purpose of checking their properties; retained documents remain unchanged.
+ *
+ * @param { Array } arrContacts - The existing contacts to check for command-added contacts.
+ *
+ * @returns { Array } The sorted static contacts followed by non-empty command-added contacts.
+ */
+const contacts = ( arrContacts ) => {
+  const jsonContacts = ( getJSON( contactPath ).Gurus || [] ).sort( ( a, b ) => a.ID - b.ID );
+  const cmdContacts = arrContacts.filter( c => c.ID === undefined );
+  return [ ...jsonContacts, ...cmdContacts ].filter( c => Object.keys( isDoc( c ) ? c.toObject() : ( isPlainObject( c ) ? c : {} ) ).length );
+}
+
+/** Sanitizes a new persona and its platform configuration.
+ * Rejects non-plain-object persona data with a warning.
+ * Coerces Enabled to a boolean, retains Name, and merges persona platform settings over a cleaned clone of the global platform defaults before platform sanitation.
+ *
+ * @param { Object } data The persona configuration to sanitize.
+ * @param { Object } [ defaults ] The global platform configuration to inherit.
+ * @returns { Object } The sanitized persona, or an empty object for invalid input.
+ */
+const persona = ( data, defaults ) => {
+  if ( !isPlainObject( data ) ) { logError( 'notObjectPersona' ); return {}; }
+  const defaultData = getCleanDefault( isPlainObject( defaults ) ? defaults : {} );
+  const definedData = isPlainObject( data.Platforms ) ? data.Platforms : {};
+  const platformData = mergeDefinedData( definedData, defaultData );
+  return {
+    Enabled: asBoolean( data.Enabled ),
+    Name: data.Name,
+    Platforms: platforms( platformData ),
+  };
+};
+
+/** Sanitizes the platform configurations for a new persona or the bot.
+ *
+ * Iterates through the supplied platform entries and delegates sanitation to the appropriate platform handler.
+ *
+ * @param { Object<string, Object[]> } data The platform configurations to sanitize.
+ * @returns { Object<string, Object[]> } The sanitized platform configurations.
+ */
+const platforms = data => {
+  if ( !isPlainObject( data ) ) { logError( 'notObjectPlatforms' ); return {}; }
+  return Object.fromEntries( Object.entries( data ).map( ( [ name, entries ] ) => [ name, platform( name, entries ), ] ) );
+};
+
+/** Sanitizes a new configuration entries for a specific platform.
+ *
+ * Validates the platform data and dispatches it to the corresponding platform-specific sanitation handler.
+ *
+ * @param { string } name The platform name.
+ * @param { Object[] } data The configuration entries for that platform.
+ * @returns { Object[] } The sanitized platform configuration entries.
+ */
+const platform = ( name, data ) => {
+  if ( !Array.isArray( data ) ) { logError( 'notArrayPlatform', name ); return []; }
+/* TEMPORARY - THESE ARE KNOWN, JUST NOT READY //*/
+  const tbdPlatforms = [ 'Facebook', 'GitHub', 'IRC', 'MediaWiki', 'TwitterX', 'XenForo' ];// TEMPORARY - THESE ARE KNOWN, JUST NOT READY
+  if ( tbdPlatforms.indexOf( name ) !== -1 ) { name = 'TBD'; }// TEMPORARY - THESE ARE KNOWN, JUST NOT READY
+/* TEMPORARY - THESE ARE KNOWN, JUST NOT READY //*/
+  switch ( name ) {
+    case 'Discord': return discord( data );
+    case 'TBD': return [];/*// TEMPORARY - BELOW PLATFORMS ARE KNOWN, JUST NOT READY
+    // case 'Facebook': return facebook( data );
+    // case 'GitHub': return github( data );
+    // case 'IRC': return irc( data );
+    // case 'MediaWiki': return mediawiki( data );
+    // case 'TwitterX': return twitterX( data );
+    // case 'XenForo': return xenforo( data );//*/
+    default: logError( 'unknown', name ); return [];
+  }
+};
+
+/** Reconciles a configuration section being updated with its current configuration.
  *
  * @description
  * Retrieves the cached configuration diff or generates it if one does not exist.
@@ -292,26 +309,7 @@ const ps = ( p, prev, curr, key ) => {
   return mergeDiffs( stripped, sectionDiffs.modify );
 };
 
-/** Combines static and command-added contacts into a single array.
- *
- * @description
- * Retrieves the static contacts from contacts.json and sorts them by ID in ascending order.
- *
- * Contacts without an ID are treated as command-added contacts and appended after the static contacts, preserving their existing order.
- *
- * Filters out empty objects. Mongoose documents are converted to plain objects for the purpose of checking their properties; retained documents remain unchanged.
- *
- * @param { Array } arrContacts - The existing contacts to check for command-added contacts.
- *
- * @returns { Array } The sorted static contacts followed by non-empty command-added contacts.
- */
-const contacts = ( arrContacts ) => {
-  const jsonContacts = ( getJSON( contactPath ).Gurus || [] ).sort( ( a, b ) => a.ID - b.ID );
-  const cmdContacts = arrContacts.filter( c => c.ID === undefined );
-  return [ ...jsonContacts, ...cmdContacts ].filter( c => Object.keys( isDoc( c ) ? c.toObject() : ( isPlainObject( c ) ? c : {} ) ).length );
-}
-
-/** Reconciles persona or platform configuration with the current configuration.
+/** Reconciles persona or platform configuration being updated with the current configuration.
  *
  * @description
  * Delegates reconciliation to ps(), which applies the cached or newly generated configuration diff to the existing value.
