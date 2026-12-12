@@ -7,8 +7,8 @@ const { getJSON, isPlainObject } = utils;
 const { contacts, i18n } = z;
 const botLangs = require( buildPath( { ...i18n, ext: 'js', name: 'getLanguages' } ).path )();
 const { load, ver } = config.dbData;
-//const sanitize = require( buildPath( { ...modData, name: 'dbSanitizer' } ).path );
-const sanitize = require( buildPath( { ...modData, name: 'configSanitizer' } ).path );
+const sanitize = require( buildPath( { ...modData, name: 'dbSanitizer' } ).path );
+//const sanitize = require( buildPath( { ...modData, name: 'configSanitizer' } ).path );
 
 /** Builds the default BotConfig document from current application configuration.
  * Sanitizes global platforms and personas, loads language metadata and contacts, and records configuration and contacts file timestamps and snapshots.
@@ -18,8 +18,8 @@ const sanitize = require( buildPath( { ...modData, name: 'configSanitizer' } ).p
  */
 module.exports = () => {
   try {
-    const platformDefaults = sanitize.platforms( config.Platforms );
-//    const platformDefaults = sanitize.platforms( { mode: 'create', data: config.Platforms } );
+//    const platformDefaults = sanitize.platforms( config.Platforms );
+    const platformDefaults = sanitize.platforms( { mode: 'create', data: config.Platforms } );
     const contactData = ( getJSON( contacts.path ).Gurus || [] )
       .sort( ( a, b ) => a.ID - b.ID )
       .filter( c => Object.keys( isDoc( c ) ? c.toObject() : ( isPlainObject( c ) ? c : {} ) ).length );
