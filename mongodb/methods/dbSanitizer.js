@@ -1,10 +1,11 @@
 const modData = { ext: 'js', name: 'dbSanitizer', platform: 'methods', type: 'mongodb' };
 const { isDeepStrictEqual } = require( 'node:util' );
 const bot = require( process.cwd() );
-const { ansi, buildPath, Err, mongo, utils, z } = bot;
+const { ansi, buildPath, Err, fs, mongo, utils, z } = bot;
+const modPath = ansi.path( buildPath( modData ).path );
 const { isDoc } = mongo;
 const { asBoolean, getJSON, isPlainObject } = utils;
-const { path: contactPath } = z.contacts;
+const contactPath = z.contacts.path;
 
 /** Recursively filters data using a field whitelist.
  *
@@ -35,7 +36,6 @@ const pick = ( data, fields ) => {
  * @returns { void }
  */
 const logError = ( reason, name ) => {
-  const modPath = ansi.path( buildPath( modData ).path );
   switch ( reason ) {
     case 'notArrayPlatform' :
       console.log( ansi.caution( 'Platform data in %s was not an array for: %s' ), modPath, name );
@@ -56,7 +56,18 @@ const logError = ( reason, name ) => {
   }
 };
 
-bot.mongo.sanitizer = { logError: logError, pick: pick };
+const platformsPath = buildPath( { group: 'platforms', platform: 'methods', type: 'mongodb' } ).path;
+const sanitize = { logError: logError, pick: pick, platform: {} };
+const fileSet = fs.readdirSync( platformsPath, { withFileTypes: true } )
+.filter( file => { if ( file.isFile() && file.name.endsWith( '.js' ) ) { return file; } } );
+if ( !fileSet.length ) { console.log( ansi.caution( 'No platform definitions found in `%s` by: %s' ), ansi.path( platformsPath ), ansi.path( modPath ) ); }
+else { fileSet.forEach( file => {
+  const filename = ( file.name ? file.name.slice( 0, -3 ) : '' );
+  if ( filename.toLowerCase() ) { sanitize.platform[ filename.toLowerCase() ] = require( platformsPath + '/' + file.name ); }
+  else { console.log( ansi.caution( 'Found invalid file name `%s/%s` loading platform definitions in: %s' ), ansi.path( platformsPath ), ansi.bold( file.name ), ansi.path( modPath ) ); }
+} ); }
+bot.mongo.sanitize = sanitize;
+
 
 /** Cleans the default platform configuration for persona inheritance.
  *
@@ -264,19 +275,20 @@ const persona = ( data, defaults ) => {
  */
 const platform = ( name, data ) => {
   if ( !Array.isArray( data ) ) { logError( 'notArrayPlatform', name ); return []; }
+
 /* TEMPORARY - THESE ARE KNOWN, JUST NOT READY //*/
   const tbdPlatforms = [ 'Discord', 'Facebook', 'GitHub', 'IRC', 'MediaWiki', 'TwitterX', 'XenForo' ];// TEMPORARY - THESE ARE KNOWN, JUST NOT READY
   if ( tbdPlatforms.indexOf( name ) !== -1 ) { name = 'TBD'; }// TEMPORARY - THESE ARE KNOWN, JUST NOT READY
 /* TEMPORARY - THESE ARE KNOWN, JUST NOT READY //*/
   switch ( name ) {
-//    case 'Discord': return discord( data );//Not going to stress about this yet - just throw it in the TBD bucket and circle back later.  Not needed right now for what I'm doing.
+//    case 'Discord': return sanitize.platform.discord( data );//Not going to stress about this yet - just throw it in the TBD bucket and circle back later.  Not needed right now for what I'm doing.
     case 'TBD': return [];/*// TEMPORARY - BELOW PLATFORMS ARE KNOWN, JUST NOT READY
-    // case 'Facebook': return facebook( data );
-    // case 'GitHub': return github( data );
-    // case 'IRC': return irc( data );
-    // case 'MediaWiki': return mediawiki( data );
-    // case 'TwitterX': return twitterX( data );
-    // case 'XenForo': return xenforo( data );//*/
+    // case 'Facebook': return sanitize.platform.facebook( data );
+    // case 'GitHub': return sanitize.platform.github( data );
+    // case 'IRC': return sanitize.platform.irc( data );
+    // case 'MediaWiki': return sanitize.platform.mediawiki( data );
+    // case 'TwitterX': return sanitize.platform.twitterx( data );
+    // case 'XenForo': return sanitize.platform.xenforo( data );//*/
     default: logError( 'unknownPlatform', name ); return [];
   }
 };

@@ -33,7 +33,7 @@ const zettel = {
   config: buildPath( { ext: 'json', name: 'config' } ),
   contacts: buildPath( { ext: 'json', name: 'contacts', type: 'jsonObjects' } ),
   db: buildPath( { type: 'mongodb' } ),
-  // discord: buildPath( { ext: 'js', name: 'clientDiscord', type: 'functions' } ),
+//  discord: buildPath( { ext: 'js', name: 'clientDiscord', type: 'functions' } ),
   Err: buildPath( { ext: 'js', name: 'Err', type: 'functions' } ),
   i18n: buildPath( { group: 'i18n', type: 'functions' } ),
   initDB: buildPath( { ext: 'js', name: 'initialize', type: 'mongodb' } ),
