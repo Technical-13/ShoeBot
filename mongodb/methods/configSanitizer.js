@@ -50,6 +50,60 @@ const logError = ( reason, name ) => {
 
 bot.mongo.sanitizer = { logError: logError, pick: pick };
 
+/** Field whitelist for Discord Blacklist and Whitelist entries.
+ *
+ * Defines the fields retained when sanitizing individual Discord list entries.
+ * The sanitizer adds `Locked: true` to each retained entry afterward.
+ *
+ * @type { Object<string, boolean> }
+ */
+const discordList = {
+  Type: true,
+  UserID: true,
+  Username: true,
+};
+
+/** Field whitelist for Discord rank entries.
+ *
+ * Defines the fields retained when sanitizing individual Discord rank entries, including the assigned Role and the associated user information.
+ *
+ * @type { Object<string, boolean> }
+ */
+const discordRank = {
+  Role: true,
+  Type: true,
+  UserID: true,
+  Username: true,
+};
+
+/** Sanitizes Discord platform configuration data.
+ *
+ * Filters Discord entries against the supported field definitions and marks configuration-defined Blacklist and Whitelist entries as locked.
+ *
+ * @param { Object[] } data The Discord configuration entries to sanitize.
+ * @returns { Object[] } The sanitized Discord configuration entries.
+ */
+const discord = data => {
+  const result = pick( data, {
+    Blacklist: [ discordList ],
+    ClientID: true,
+    DevGuildID: true,
+    Ranks: {
+      CoOwners: [ discordRank ],
+      Moderators: [ discordRank ],
+      Owner: discordRank,
+      VIPs: [ discordRank ],
+    },
+    Prefix: true,
+    Whitelist: [ discordList ],
+  } );
+  result.forEach( entry => {
+    entry.Blacklist?.forEach( list => { list.Locked = true; } );
+    entry.Whitelist?.forEach( list => { list.Locked = true; } );
+  } );
+  return result;
+};
+
 /** Cleans the default platform configuration for persona inheritance.
  *
  * Clones the default platform configuration, then removes or resets properties that should not be inherited by personas.
