@@ -1,7 +1,7 @@
 const modData = { ext: 'js', name: 'dbSanitizer', platform: 'methods', type: 'mongodb' };
 const { isDeepStrictEqual } = require( 'node:util' );
 const bot = require( process.cwd() );
-const { ansi, buildPath, mongo, utils, z } = bot;
+const { ansi, buildPath, Err, mongo, utils, z } = bot;
 const { isDoc } = mongo;
 const { asBoolean, getJSON, isPlainObject } = utils;
 const { path: contactPath } = z.contacts;
@@ -35,19 +35,24 @@ const pick = ( data, fields ) => {
  * @returns { void }
  */
 const logError = ( reason, name ) => {
+  const modPath = ansi.path( buildPath( modData ).path );
   switch ( reason ) {
     case 'notArrayPlatform' :
-      console.log( ansi.caution( 'Platform data in %s was not an array for: %s' ), buildPath( modData ).path, name );
+      console.log( ansi.caution( 'Platform data in %s was not an array for: %s' ), modPath, name );
       break;
     case 'notObjectPersona' :
-      console.log( ansi.caution( 'Persona data in %s was not an object.' ), buildPath( modData ).path );
+      console.log( ansi.caution( 'Persona data in %s was not an object.' ), modPath );
       break;
     case 'notObjectPlatforms' :
-      console.log( ansi.caution( 'Platforms data in %s was not an object.' ), buildPath( modData ).path );
+      console.log( ansi.caution( 'Platforms data in %s was not an object.' ), modPath );
       break;
-    case 'unknown' :
-      console.log( ansi.caution( 'Unknown platform detected in %s: %s' ), buildPath( modData ).path, name );
+    case 'unknownMode' :
+      console.log( ansi.caution( 'Unknown mode detected in %s: %s' ), modPath, name );
       break;
+    case 'unknownPlatform' :
+      console.log( ansi.caution( 'Unknown platform detected in %s: %s' ), modPath, name );
+      break;
+    default: throw new Err( 'Failed to sanitize database data.', { modPath: modPath, name: name, reason: reason } );
   }
 };
 
@@ -219,13 +224,13 @@ const mergeDiffs = ( result, merge ) => {
  *
  * Filters out empty objects. Mongoose documents are converted to plain objects for the purpose of checking their properties; retained documents remain unchanged.
  *
- * @param { Array } arrContacts - The existing contacts to check for command-added contacts.
+ * @param { Array } data - The existing contacts to check for command-added contacts.
  *
  * @returns { Array } The sorted static contacts followed by non-empty command-added contacts.
  */
-const contacts = ( arrContacts ) => {
+const contacts = ( data ) => {
   const jsonContacts = ( getJSON( contactPath ).Gurus || [] ).sort( ( a, b ) => a.ID - b.ID );
-  const cmdContacts = arrContacts.filter( c => c.ID === undefined );
+  const cmdContacts = data.filter( c => c.ID === undefined );
   return [ ...jsonContacts, ...cmdContacts ].filter( c => Object.keys( isDoc( c ) ? c.toObject() : ( isPlainObject( c ) ? c : {} ) ).length );
 }
 
@@ -247,18 +252,6 @@ const persona = ( data, defaults ) => {
     Name: data.Name,
     Platforms: platforms( platformData ),
   };
-};
-
-/** Sanitizes the platform configurations for a new persona or the bot.
- *
- * Iterates through the supplied platform entries and delegates sanitation to the appropriate platform handler.
- *
- * @param { Object<string, Object[]> } data The platform configurations to sanitize.
- * @returns { Object<string, Object[]> } The sanitized platform configurations.
- */
-const platforms = data => {
-  if ( !isPlainObject( data ) ) { logError( 'notObjectPlatforms' ); return {}; }
-  return Object.fromEntries( Object.entries( data ).map( ( [ name, entries ] ) => [ name, platform( name, entries ), ] ) );
 };
 
 /** Sanitizes a new configuration entries for a specific platform.
@@ -284,7 +277,7 @@ const platform = ( name, data ) => {
     // case 'MediaWiki': return mediawiki( data );
     // case 'TwitterX': return twitterX( data );
     // case 'XenForo': return xenforo( data );//*/
-    default: logError( 'unknown', name ); return [];
+    default: logError( 'unknownPlatform', name ); return [];
   }
 };
 
@@ -309,18 +302,22 @@ const ps = ( p, prev, curr, key ) => {
   return mergeDiffs( stripped, sectionDiffs.modify );
 };
 
-/** Reconciles persona or platform configuration being updated with the current configuration.
- *
- * @description
- * Delegates reconciliation to ps(), which applies the cached or newly generated configuration diff to the existing value.
- *
- * @param { Object | Array } p - The existing persona or platform configuration.
- * @param { Object | Array } prev - The previous configuration value.
- * @param { Object | Array } curr - The current configuration value.
- *
- * @returns { Object | Array } The reconciled configuration.
- */
 const personas = ( p, prev, curr ) => { return ps( p, prev, curr, 'Personas' ); };
-const platforms = ( p, prev, curr ) => { return ps( p, prev, curr, 'Platforms' ); };
 
-module.exports = { contacts, personas, platforms };
+const platforms = ( platformData ) => {
+  const { mode } = platformData;
+  switch ( mode ) {
+    case 'create':
+      const { data } = platformData;
+      if ( !isPlainObject( data ) ) { logError( 'notObjectPlatforms' ); return {}; }
+      return Object.fromEntries( Object.entries( data ).map( ( [ name, entries ] ) => [ name, platform( name, entries ), ] ) );
+      break;//Redundancy just to make sure it doesn't fall through even though it never should since both above options return
+    case 'update':
+      const { p, prev, curr } = platformData;
+      return ps( p, prev, curr, 'Platforms' );
+      break;//Redundancy just to make sure it doesn't fall through even though it never should since the above option returns
+    default: logError( 'unknownMode', mode );
+  }
+};
+
+module.exports = { contacts, persona, personas, platforms };

@@ -1,6 +1,7 @@
 const modData = { ext: 'js', name: 'updateBotDB', platform: 'methods', type: 'mongodb' };
 const bot = require( process.cwd() );
 const { ansi, buildPath } = bot;
+//const sanitize = require( buildPath( { ...modData, name: 'dbSanitizer' } ).path );
 const sanitize = require( buildPath( { ...modData, name: 'updateSanitizer' } ).path );
 
 /**
@@ -32,6 +33,7 @@ module.exports = ( curr, result, botIDs ) => {
     }
     result.Personas = sanitize.personas( curr.Personas, oldConfig, newConfig );
     result.Platforms = sanitize.platforms( curr.Platforms, oldConfig, newConfig );
+////    result.Platforms = sanitize.platforms( { mode: 'update', p: curr.Platforms, prev: oldConfig, curr: newConfig } );
 //    WebDash should always be updated.
     if ( newConfig.Verbosity === oldConfig.Verbosity ) { result.Verbosity = curr.Verbosity; }
 //    Version should always be updated.
