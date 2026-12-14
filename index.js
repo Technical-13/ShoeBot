@@ -23,13 +23,15 @@ require( 'dotenv' ).config();
 const ansi = require( './functions/ansi.js' );
 const fs = require( 'fs' );
 const utils = require( './functions/utils.js' )();
-const { buildPath, getSecrets, isPlainObject } = utils;
+const { asBoolean, buildPath, getSecrets, isPlainObject } = utils;
 const Err = require( buildPath( { ext: 'js', name: 'Err', type: 'functions' } ).path );
-const envStats = fs.existsSync( './.env' ) ? fs.statSync( './.env' ) : null;
+const logEvent = require( './functions/logger.js' ).logEvent;
+const envStats = asBoolean( fs.existsSync( './.env' ) ? fs.statSync( './.env' ).isFile() && fs.statSync( './.env' ).size < 1 : false );
+/*logEvent( 'log:' + ( envStats ? 'success' : 'error' ), ( envStats ? { message: 'Found non-empty «root»/.env file.' } :
+  { message: 'Start aborted.', cause: ( fs.statSync( './.env' ).isFile() ? 'Found an empty' : 'Missing' ) + ' «root»/.env file.' } ) );//*/
 if ( !envStats?.isFile() || envStats.size < 1 ) { throw new Err( 'Start aborted.', { cause: 'Missing or empty «root»/.env file.' } ); }
 else { const yayMsg = ansi.success( 'Found non-empty «root»/.env file.' ); console.log( yayMsg ); console.warn( yayMsg ); }
 const zettel = {
-//  bbeg: buildPath( { ext: 'js', name: 'errorHandler', type: 'functions' } ),
   config: buildPath( { ext: 'json', name: 'config' } ),
   contacts: buildPath( { ext: 'json', name: 'contacts', type: 'jsonObjects' } ),
   db: buildPath( { type: 'mongodb' } ),
@@ -47,7 +49,6 @@ const { EventEmitter } = require( 'events' );
 const bot = {
   ansi: ansi,
   ascii: require( 'ascii-table' ),
-//  bbeg: require( zettel.bbeg.path ),
   buildPath: buildPath,
   config: require( zettel.config.path ),
 //  djs: require( 'discord.js' ),

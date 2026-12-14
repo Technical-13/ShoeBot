@@ -6,7 +6,7 @@ const fs = require( 'fs' );
 const knownErrorPlatforms = {}
 const platformsPath = buildPath( { group: [ 'loggers', 'standardizers' ], type: 'functions' } ).path;
 const platforms = {}, strDefinition = 'error handler platform definitions';
-const fileSet = fs.readdirSync( platformsPath, { withFileTypes: true } ).filter( file => { file.isFile() && file.name.endsWith( '.js' ) } );
+const fileSet = fs.readdirSync( platformsPath, { withFileTypes: true } ).filter( file.isFile() && file.name.endsWith( '.js' ) );
 if ( !fileSet.length ) { console.log( ansi.caution( 'No %s found in `%s` by: %s' ), strDefinition, ansi.path( platformsPath ), ansi.path( modPath ) ); }
 else { fileSet.forEach( file => {
   const filename = ( file.name ? file.name.slice( 0, -3 ) : '' );
@@ -15,7 +15,7 @@ else { fileSet.forEach( file => {
 } ); }
 
 /* need to figure out how to make this not an issue for before the event emitter is initialized in index.js bot object//*/
-bot.events.on( 'doLog', ( logType, logObject ) => { doLogging( { data: logObject, type: logType } ); } );
+//bot.events.on( 'doLog', ( logType, logObject ) => { doLogging( { data: logObject, type: logType } ); } );
 
 const logEvent = ( logType, logObject ) => { doLogging( { data: logObject, type: logType } ); };
 
@@ -30,7 +30,7 @@ const standardizePlatform = ( errorPlatform, errObject ) => {
   return knownErrorPlatforms[ errorPlatform ]( errObject );
 };
 
-const doLogging = ( logObject ) {
+const doLogging = ( logObject ) => {
   /* TBD */
   /* ACTUAL COORDINATION FUNCTION THAT DETERMINES WHAT WAS RECEIVED:
    * FROM WHERE, TYPE, AND ACTUAL DATA OBJECT
