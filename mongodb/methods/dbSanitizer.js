@@ -58,8 +58,7 @@ const logError = ( reason, name ) => {
 
 const platformsPath = buildPath( { group: 'platforms', platform: 'methods', type: 'mongodb' } ).path;
 const sanitize = { logError: logError, pick: pick, platform: {} };
-const fileSet = fs.readdirSync( platformsPath, { withFileTypes: true } )
-.filter( file => { if ( file.isFile() && file.name.endsWith( '.js' ) ) { return file; } } );
+const fileSet = fs.readdirSync( platformsPath, { withFileTypes: true } ).filter( file => { file.isFile() && file.name.endsWith( '.js' ) } );
 if ( !fileSet.length ) { console.log( ansi.caution( 'No platform definitions found in `%s` by: %s' ), ansi.path( platformsPath ), ansi.path( modPath ) ); }
 else { fileSet.forEach( file => {
   const filename = ( file.name ? file.name.slice( 0, -3 ) : '' );
@@ -67,7 +66,6 @@ else { fileSet.forEach( file => {
   else { console.log( ansi.caution( 'Found invalid file name `%s/%s` loading platform definitions in: %s' ), ansi.path( platformsPath ), ansi.bold( file.name ), ansi.path( modPath ) ); }
 } ); }
 bot.mongo.sanitize = sanitize;
-
 
 /** Cleans the default platform configuration for persona inheritance.
  *
