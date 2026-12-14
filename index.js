@@ -24,11 +24,20 @@ const ansi = require( './functions/ansi.js' );
 const fs = require( 'fs' );
 const utils = require( './functions/utils.js' )();
 const { asBoolean, buildPath, getSecrets, isPlainObject } = utils;
-const Err = require( buildPath( { ext: 'js', name: 'Err', type: 'functions' } ).path );
-const logEvent = require( './functions/logger.js' ).logEvent;
-const envStats = asBoolean( fs.existsSync( './.env' ) ? fs.statSync( './.env' ).isFile() && fs.statSync( './.env' ).size < 1 : false );
-/*logEvent( 'log:' + ( envStats ? 'success' : 'error' ), ( envStats ? { message: 'Found non-empty «root»/.env file.' } :
-  { message: 'Start aborted.', cause: ( fs.statSync( './.env' ).isFile() ? 'Found an empty' : 'Missing' ) + ' «root»/.env file.' } ) );//*/
+const Err = require( buildPath( { ext: 'js', name: 'Err', type: 'functions' } ).path );/*
+const logger = require( './functions/logger.js' );
+const logEvent = async ( logType, logData, bot = null ) => {
+  const canEmit = typeof bot?.events?.emit === 'function';
+  if ( canEmit ) {
+    bot.events.emit( logType, logData );
+  }
+  else {
+    logger.logEvent( logType, logData );
+  }
+};
+const envStats = asBoolean( fs.existsSync( './.env' ) ? fs.statSync( './.env' ).isFile() && fs.statSync( './.env' ).size > 0 : false );
+logEvent( 'log:' + ( envStats ? 'success' : 'error' ), ( envStats ? { message: 'Found non-empty «root»/.env file.' } :
+  { message: 'Start aborted.', cause: ( fs.existsSync( './.env' ) ? 'Found an empty' : 'Missing' ) + ' «root»/.env file.' } ) );//*/
 if ( !envStats?.isFile() || envStats.size < 1 ) { throw new Err( 'Start aborted.', { cause: 'Missing or empty «root»/.env file.' } ); }
 else { const yayMsg = ansi.success( 'Found non-empty «root»/.env file.' ); console.log( yayMsg ); console.warn( yayMsg ); }
 const zettel = {
