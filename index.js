@@ -61,7 +61,8 @@ const logEvent = async ( logType, logData, bot = null ) => {
 const envStats = asBoolean( fs.existsSync( './.env' ) ? fs.statSync( './.env' ).isFile() && fs.statSync( './.env' ).size > 0 : false );//*
 logEvent( 'log:' + ( envStats ? 'success' : 'error' ), ( envStats ? { message: 'Found non-empty «root»/.env file.' } :
   { message: 'Start aborted.', cause: ( fs.existsSync( './.env' ) ? 'Found an empty' : 'Missing' ) + ' «root»/.env file.' } ) );//*/
-if ( !envStats?.isFile() || envStats.size < 1 ) { throw new Err( 'Start aborted.', { cause: 'Missing or empty «root»/.env file.' } ); }
+const oldEnvStats = fs.existsSync( './.env' ) ? fs.statSync( './.env' ) : null;
+if ( !oldEnvStats?.isFile() || oldEnvStats.size < 1 ) { throw new Err( 'Start aborted.', { cause: 'Missing or empty «root»/.env file.' } ); }
 else { const yayMsg = ansi.success( 'Found non-empty «root»/.env file.' ); console.log( yayMsg ); console.warn( yayMsg ); }
 const zettel = {
   contacts: buildPath( { ext: 'json', name: 'contacts', type: 'jsonObjects' } ),
