@@ -29,7 +29,7 @@ const LOG_ACK_TIMEOUT = 1000;
 const logger = require( './functions/logger.js' );
 const logEvent = async ( logType, logData, bot = null ) => {
   const canEmit = typeof bot?.events?.emit === 'function';
-  if ( !canEmit ) { return logger.logEvent( logType, logData, bot ); }
+  if ( !canEmit ) { return logger.logEvent( logType, logData ); }
   let acknowledge, ackState = 'pending', ackTimer;
   const receipt = new Promise( resolve => {
     ackTimer = setTimeout( () => { ackState = 'timedout'; resolve( null ); }, LOG_ACK_TIMEOUT );
@@ -45,18 +45,18 @@ const logEvent = async ( logType, logData, bot = null ) => {
     const emitted = bot.events.emit( 'doLog', logType, logData, acknowledge );
     if ( !emitted ) {
       clearTimeout( ackTimer );
-      return logger.logEvent( logType, logData, bot );
+      return logger.logEvent( logType, logData );
     }
   }
   catch ( error ) {
     clearTimeout( ackTimer );
-    if ( ackState !== 'acknowledged' ) { return logger.logEvent( logType, logData, bot ); }
+    if ( ackState !== 'acknowledged' ) { return logger.logEvent( logType, logData ); }
   }
   const completion = await receipt;
-  if ( ackState !== 'acknowledged' ) { return logger.logEvent( logType, logData, bot ); }
+  if ( ackState !== 'acknowledged' ) { return logger.logEvent( logType, logData ); }
   return await completion;
-};
-const envStats = asBoolean( fs.existsSync( './.env' ) ? fs.statSync( './.env' ).isFile() && fs.statSync( './.env' ).size > 0 : false );
+};//*/
+const envStats = asBoolean( fs.existsSync( './.env' ) ? fs.statSync( './.env' ).isFile() && fs.statSync( './.env' ).size > 0 : false );/*
 logEvent( 'log:' + ( envStats ? 'success' : 'error' ), ( envStats ? { message: 'Found non-empty «root»/.env file.' } :
   { message: 'Start aborted.', cause: ( fs.existsSync( './.env' ) ? 'Found an empty' : 'Missing' ) + ' «root»/.env file.' } ) );//*/
 if ( !envStats?.isFile() || envStats.size < 1 ) { throw new Err( 'Start aborted.', { cause: 'Missing or empty «root»/.env file.' } ); }
@@ -94,7 +94,7 @@ const bot = {
 };
 bot.events.setMaxListeners( bot.config.maxEvents ?? 10 );
 module.exports = bot;
-logger.initialize( bot.events );
+//logger.initialize( bot.events );
 bot.secrets = getSecrets( 'Core' );
 const { config, env, z } = bot;
 const getDatabaseVersions = ( group ) => {
@@ -104,7 +104,7 @@ const getDatabaseVersions = ( group ) => {
       let newDate = new Date( value );
       if ( Number.isNaN( newDate.getTime() ) ) {
         newDate = new Date( 0 );
-        //logEvent( 'log:warn', { cSpecifiers: [ key, value, newDate ], message: 'config.dbData.ver.%s value of `%o` could not be coerced into a valid Date.\n\tDefaulting to %o' }, bot );
+        //logEvent( 'log:warn', { cSpecifiers: [ key, value, newDate ], message: 'config.dbData.ver.%s value of `%o` could not be coerced into a valid Date.\n\tDefaulting to %o' } );
         console.log( ansi.warn( 'config.dbData.ver.%s value of `%o` could not be coerced into a valid Date.\n\tDefaulting to %o' ), key, value, newDate );
       }
       config.dbData.ver[ key ] = newDate;
