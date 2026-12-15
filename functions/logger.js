@@ -47,10 +47,10 @@ const doLogging = async ( { data, type, verbosity } ) => {
     try { logData = standardizePlatform( errorPlatform, data ); }
     catch ( error ) { standardizationError = error; }
   }
-  const logObject = { data: logData, timestamp: new Date(), type: type, verbosity: verbosity };
+  const logObject = { data: logData, timestamp: new Date(), type: type, verbosity: verbosity ?? 5 };
   if ( standardizationError ) { logObject.standardizationError = standardizationError; }
   const outputs = await Promise.allSettled( [
-//    Promise.resolve().then( () => sendToConsole( logObject ) ),//  Comment this out until it is built
+    Promise.resolve().then( () => sendToConsole( logObject ) ),
 //    Promise.resolve().then( () => sendToDatabase( logObject ) ),// Comment this out until it is built
 //    Promise.resolve().then( () => sendToFile( logObject ) )//      Comment this out until it is built
   ] );

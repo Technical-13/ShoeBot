@@ -24,7 +24,10 @@ const ansi = require( './functions/ansi.js' );
 const fs = require( 'fs' );
 const utils = require( './functions/utils.js' )();
 const { asBoolean, buildPath, getSecrets, isPlainObject } = utils;
-const config = require( buildPath( { ext: 'json', name: 'config' } ).path );
+const configPath = buildPath( { ext: 'json', name: 'config' } ).path;
+const config = require( configPath );
+config.Version.push( execFileSync( 'git', [ 'rev-parse', '--short', 'HEAD' ], { cwd: process.cwd(), encoding: 'utf8' } ).trim(); );
+config.Version.push( fs.statSync( zettel.config.path ).mtime );
 const cnslVrbsty = ( def ) => config.Verbosity ?? def ?? 5;
 const Err = require( buildPath( { ext: 'js', name: 'Err', type: 'functions' } ).path );//*
 const LOG_ACK_TIMEOUT = 1000;
@@ -61,9 +64,9 @@ const logEvent = async ( logType, logData, bot = null ) => {
 const envStats = asBoolean( fs.existsSync( './.env' ) ? fs.statSync( './.env' ).isFile() && fs.statSync( './.env' ).size > 0 : false );//*
 logEvent( 'log:' + ( envStats ? 'success' : 'error' ), ( envStats ? { message: 'Found non-empty «root»/.env file.' } :
   { message: 'Start aborted.', cause: ( fs.existsSync( './.env' ) ? 'Found an empty' : 'Missing' ) + ' «root»/.env file.' } ) );//*/
-const oldEnvStats = fs.existsSync( './.env' ) ? fs.statSync( './.env' ) : null;
-if ( !oldEnvStats?.isFile() || oldEnvStats.size < 1 ) { throw new Err( 'Start aborted.', { cause: 'Missing or empty «root»/.env file.' } ); }
-else { const yayMsg = ansi.success( 'Found non-empty «root»/.env file.' ); console.log( yayMsg ); console.warn( yayMsg ); }
+const oldEnvStats = fs.existsSync( './.env' ) ? fs.statSync( './.env' ) : null;// DELETE AFTER TRANSITION TO LOGGER
+if ( !oldEnvStats?.isFile() || oldEnvStats.size < 1 ) { throw new Err( 'Start aborted.', { cause: 'Missing or empty «root»/.env file.' } ); }// DELETE AFTER TRANSITION TO LOGGER
+else { const yayMsg = ansi.success( 'Found non-empty «root»/.env file.' ); console.log( yayMsg ); console.warn( yayMsg ); }// DELETE AFTER TRANSITION TO LOGGER
 const zettel = {
   contacts: buildPath( { ext: 'json', name: 'contacts', type: 'jsonObjects' } ),
   db: buildPath( { type: 'mongodb' } ),
