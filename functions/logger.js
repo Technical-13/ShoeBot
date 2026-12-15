@@ -1,5 +1,5 @@
 const modData = { ext: 'js', name: 'logger', type: 'functions' };
-const ansi = require( './Utilities/ansi.js' );
+const ansi = require( './ansi.js' );
 const buildPath = require( './Utilities/buildPath.js' );
 const modPath = ansi.path( buildPath( modData ).path );
 const fs = require( 'fs' );
