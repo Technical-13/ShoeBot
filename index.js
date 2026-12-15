@@ -25,7 +25,7 @@ const fs = require( 'fs' );
 const utils = require( './functions/utils.js' )();
 const { asBoolean, buildPath, getSecrets, isPlainObject } = utils;
 const config = require( buildPath( { ext: 'json', name: 'config' } ).path );
-const { maxEvents, Verbosity } = config;
+const Verbosity = () => config.Verbosity;
 const Err = require( buildPath( { ext: 'js', name: 'Err', type: 'functions' } ).path );/*
 const LOG_ACK_TIMEOUT = 1000;
 const logger = require( './functions/logger.js' );
@@ -93,7 +93,7 @@ const bot = {
   utils: utils,
   z: zettel
 };
-bot.events.setMaxListeners( maxEvents ?? 10 );
+bot.events.setMaxListeners( config.maxEvents ?? 10 );
 module.exports = bot;
 //logger.initialize( bot.events, Verbosity );
 bot.secrets = getSecrets( 'Core' );

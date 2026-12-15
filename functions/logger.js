@@ -10,14 +10,20 @@ const eventListener = ( logType, logObject, acknowledge, verbosity = 5 ) => {
 };
 
 const initialize = ( events, verbosity ) => {
-  if ( events.eventNames().indexOf( 'doLog' ) !== -1 ) { logEvent( verbosity, 'log:warn', { message: 'Logger already running, use `reinitialize` instead if you are trying to reset it.' } ); return; }
+  if ( events.listenerCount( 'doLog', eventListener ) > 0 ) {
+    logEvent( verbosity, 'log:warn', { message: 'Logger already running, use `reinitialize` instead if you are trying to reset it.' } );
+    return;
+  }
   events.on( 'doLog', eventListener );
 };
 
 const reinitialize = ( events, verbosity ) => {
-  if ( events.eventNames().indexOf( 'doLog' ) === -1 ) { logEvent( verbosity, 'log:warn', { message: 'Logger not detected, please use `initialize` instead.' } ); return; }
+  if ( events.listenerCount( 'doLog', eventListener ) === 0 ) {
+    logEvent( verbosity, 'log:warn', { message: 'Logger not detected, please use `initialize` instead.' } );
+    return;
+  }
   do { events.removeListener( 'doLog', eventListener ); }
-  while ( events.eventNames().indexOf( 'doLog' ) !== -1 );
+  while ( events.listenerCount( 'doLog', eventListener ) > 0 );
   events.on( 'doLog', eventListener );
 };
 
