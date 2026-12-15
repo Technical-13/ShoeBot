@@ -50,11 +50,11 @@ const doLogging = async ( { data, type, verbosity } ) => {
   const logObject = { data: logData, timestamp: new Date(), type: type, verbosity: verbosity };
   if ( standardizationError ) { logObject.standardizationError = standardizationError; }
   const outputs = await Promise.allSettled( [
-    Promise.resolve().then( () => sendToConsole( logObject ) ),
-    Promise.resolve().then( () => sendToDatabase( logObject ) ),
-    Promise.resolve().then( () => sendToFile( logObject ) )
+//    Promise.resolve().then( () => sendToConsole( logObject ) ),//  Comment this out until it is built
+//    Promise.resolve().then( () => sendToDatabase( logObject ) ),// Comment this out until it is built
+//    Promise.resolve().then( () => sendToFile( logObject ) )//      Comment this out until it is built
   ] );
-  return { logObject: logObject, outputs: { console: outputs[ 0 ], database: outputs[ 1 ], file: outputs[ 2 ] } };
+  return { logObject: logObject, outputs: { /*console: outputs.?[ 0 ], database: outputs.?[ 1 ], file: outputs.?[ 2 ]*/ } };
 };
 
 const knownErrorPlatforms = {};

@@ -25,13 +25,13 @@ const fs = require( 'fs' );
 const utils = require( './functions/utils.js' )();
 const { asBoolean, buildPath, getSecrets, isPlainObject } = utils;
 const config = require( buildPath( { ext: 'json', name: 'config' } ).path );
-const Verbosity = () => config.Verbosity;
+const cnslVrbsty = ( def ) => config.Verbosity || def || 5;
 const Err = require( buildPath( { ext: 'js', name: 'Err', type: 'functions' } ).path );/*
 const LOG_ACK_TIMEOUT = 1000;
 const logger = require( './functions/logger.js' );
 const logEvent = async ( logType, logData, bot = null ) => {
   const canEmit = typeof bot?.events?.emit === 'function';
-  if ( !canEmit ) { return logger.logEvent( Verbosity, logType, logData ); }
+  if ( !canEmit ) { return logger.logEvent( cnslVrbsty(), logType, logData ); }
   let acknowledge, ackState = 'pending', ackTimer;
   const receipt = new Promise( resolve => {
     ackTimer = setTimeout( () => { ackState = 'timedout'; resolve( null ); }, LOG_ACK_TIMEOUT );
@@ -44,18 +44,18 @@ const logEvent = async ( logType, logData, bot = null ) => {
     };
   } );
   try {
-    const emitted = bot.events.emit( 'doLog', logType, logData, acknowledge, Verbosity );
+    const emitted = bot.events.emit( 'doLog', logType, logData, acknowledge, cnslVrbsty() );
     if ( !emitted ) {
       clearTimeout( ackTimer );
-      return logger.logEvent( Verbosity, logType, logData );
+      return logger.logEvent( cnslVrbsty(), logType, logData );
     }
   }
   catch ( error ) {
     clearTimeout( ackTimer );
-    if ( ackState !== 'acknowledged' ) { return logger.logEvent( Verbosity, logType, logData ); }
+    if ( ackState !== 'acknowledged' ) { return logger.logEvent( cnslVrbsty(), logType, logData ); }
   }
   const completion = await receipt;
-  if ( ackState !== 'acknowledged' ) { return logger.logEvent( Verbosity, logType, logData ); }
+  if ( ackState !== 'acknowledged' ) { return logger.logEvent( cnslVrbsty(), logType, logData ); }
   return await completion;
 };//*/
 const envStats = asBoolean( fs.existsSync( './.env' ) ? fs.statSync( './.env' ).isFile() && fs.statSync( './.env' ).size > 0 : false );/*
@@ -95,7 +95,7 @@ const bot = {
 };
 bot.events.setMaxListeners( config.maxEvents ?? 10 );
 module.exports = bot;
-//logger.initialize( bot.events, Verbosity );
+//logger.initialize( bot.events, cnslVrbsty() );
 bot.secrets = getSecrets( 'Core' );
 const { env, z } = bot;
 const getDatabaseVersions = ( group ) => {
