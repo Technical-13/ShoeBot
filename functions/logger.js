@@ -14,11 +14,12 @@ else { fileSet.forEach( file => {
   else { console.log( ansi.caution( 'Found invalid file name `%s/%s` loading %s in: %s' ), ansi.path( platformsPath ), ansi.bold( file.name ), strDefinition, ansi.path( modPath ) ); }
 } ); }
 
-/* need to figure out how to make this not an issue for before the event emitter is initialized in index.js bot object//*/
-bot.events.on( 'doLog', ( logType, logObject, acknowledge ) => {
-  const completion = Promise.resolve().then( () => doLogging( { data: logObject, type: logType } );
-  acknowledge( completion );
-} );
+const initialize = ( events ) => {
+  events.on( 'doLog', ( logType, logObject, acknowledge ) => {
+    const completion = Promise.resolve().then( () => doLogging( { data: logObject, type: logType } ) );
+    acknowledge( completion );
+  } );
+};
 
 const logEvent = ( logType, logObject, bot = null ) => { return doLogging( { data: logObject, type: logType } ); };
 
@@ -42,4 +43,4 @@ const doLogging = ( logObject ) => {
   */
 };
 
-module.exports = { logEvent };
+module.exports = { initialize, logEvent };

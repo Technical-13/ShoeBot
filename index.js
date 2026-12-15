@@ -94,6 +94,7 @@ const bot = {
 };
 bot.events.setMaxListeners( bot.config.maxEvents ?? 10 );
 module.exports = bot;
+logger.initialize( bot.events );
 bot.secrets = getSecrets( 'Core' );
 const { config, env, z } = bot;
 const getDatabaseVersions = ( group ) => {
@@ -103,6 +104,7 @@ const getDatabaseVersions = ( group ) => {
       let newDate = new Date( value );
       if ( Number.isNaN( newDate.getTime() ) ) {
         newDate = new Date( 0 );
+        //logEvent( 'log:warn', { cSpecifiers: [ key, value, newDate ], message: 'config.dbData.ver.%s value of `%o` could not be coerced into a valid Date.\n\tDefaulting to %o' }, bot );
         console.log( ansi.warn( 'config.dbData.ver.%s value of `%o` could not be coerced into a valid Date.\n\tDefaulting to %o' ), key, value, newDate );
       }
       config.dbData.ver[ key ] = newDate;
