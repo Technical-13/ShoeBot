@@ -17,24 +17,24 @@ try {
 }
 catch ( errObject ) { doLogging( { data: { cSpecifiers: [ modPath, strDefinition, ansi.path( platformsPath ) ], message: '%s %s directory, %s, is missing.' }, type: 'log:error' } ); }
 
-const eventListener = ( logType, logObject, acknowledge ) => {
-  const completion = Promise.resolve().then( () => doLogging( { data: logObject, type: logType } ) );
+const eventListener = ( logType, logObject, acknowledge, verbosity = 5 ) => {
+  const completion = Promise.resolve().then( () => doLogging( { data: logObject, type: logType, verbosity: verbosity } ) );
   acknowledge( completion );
 };
 
-const initialize = ( events ) => {
-  if ( events.eventNames().indexOf( 'doLog' ) !== -1 ) { logEvent( 'log:warn', { message: 'Logger already running, use `reinitialize` instead if you are trying to reset it.' } ); return; }
-  events.on( 'doLog', eventListener( logType, logObject, acknowledge ) );
+const initialize = ( events, verbosity ) => {
+  if ( events.eventNames().indexOf( 'doLog' ) !== -1 ) { logEvent( verbosity, 'log:warn', { message: 'Logger already running, use `reinitialize` instead if you are trying to reset it.' } ); return; }
+  events.on( 'doLog', eventListener( logType, logObject, acknowledge, verbosity = 5 ) );
 };
 
-const reinitialize = ( events ) => {
-  if ( events.eventNames().indexOf( 'doLog' ) === -1 ) { logEvent( 'log:warn', { message: 'Logger not detected, please use `initialize` instead.' } ); return; }
+const reinitialize = ( events, verbosity ) => {
+  if ( events.eventNames().indexOf( 'doLog' ) === -1 ) { logEvent( verbosity, 'log:warn', { message: 'Logger not detected, please use `initialize` instead.' } ); return; }
   do { events.removeListener( 'doLog', eventListener( logType, logObject, acknowledge ) ); }
   while ( events.eventNames().indexOf( 'doLog' ) !== -1 );
-  events.on( 'doLog', eventListener( logType, logObject, acknowledge ) );
+  events.on( 'doLog', eventListener( logType, logObject, acknowledge, verbosity = 5 ) );
 };
 
-const logEvent = ( logType, logObject ) => { return doLogging( { data: logObject, type: logType } ); };
+const logEvent = ( verbosity, logType, logObject ) => { return doLogging( { data: logObject, type: logType, verbosity: verbosity } ); };
 const sendToPathData = { ...modData, group: 'loggers' };
 const sendToConsole = ( logObject ) => { return require( buildPath( { ...sendToPathData, name: 'logConsole' } ).path )( logObject ); };
 const sendToDatabase = ( logObject ) => { return require( buildPath( { ...sendToPathData, name: 'logDatabase' } ).path )( logObject ); };
@@ -47,8 +47,8 @@ const standardizePlatform = ( errorPlatform, errObject ) => {
   return standardizer( errObject );
 };
 
-const doLogging = async ( { data, type } ) => {
-  const errorPlatform = data?.errorPlatform, verbosity = data?.verbosity;
+const doLogging = async ( { data, type, verbosity } ) => {
+  const errorPlatform = data?.errorPlatform;
   let logData = data, standardizationError = null;
   if ( errorPlatform ) {
     try { logData = standardizePlatform( errorPlatform, data ); }

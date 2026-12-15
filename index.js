@@ -24,12 +24,14 @@ const ansi = require( './functions/ansi.js' );
 const fs = require( 'fs' );
 const utils = require( './functions/utils.js' )();
 const { asBoolean, buildPath, getSecrets, isPlainObject } = utils;
+const config = require( buildPath( { ext: 'json', name: 'config' } ).path );
+const { maxEvents, Verbosity } = config;
 const Err = require( buildPath( { ext: 'js', name: 'Err', type: 'functions' } ).path );/*
 const LOG_ACK_TIMEOUT = 1000;
 const logger = require( './functions/logger.js' );
 const logEvent = async ( logType, logData, bot = null ) => {
   const canEmit = typeof bot?.events?.emit === 'function';
-  if ( !canEmit ) { return logger.logEvent( logType, logData ); }
+  if ( !canEmit ) { return logger.logEvent( Verbosity, logType, logData ); }
   let acknowledge, ackState = 'pending', ackTimer;
   const receipt = new Promise( resolve => {
     ackTimer = setTimeout( () => { ackState = 'timedout'; resolve( null ); }, LOG_ACK_TIMEOUT );
@@ -45,15 +47,15 @@ const logEvent = async ( logType, logData, bot = null ) => {
     const emitted = bot.events.emit( 'doLog', logType, logData, acknowledge );
     if ( !emitted ) {
       clearTimeout( ackTimer );
-      return logger.logEvent( logType, logData );
+      return logger.logEvent( Verbosity, logType, logData );
     }
   }
   catch ( error ) {
     clearTimeout( ackTimer );
-    if ( ackState !== 'acknowledged' ) { return logger.logEvent( logType, logData ); }
+    if ( ackState !== 'acknowledged' ) { return logger.logEvent( Verbosity, logType, logData ); }
   }
   const completion = await receipt;
-  if ( ackState !== 'acknowledged' ) { return logger.logEvent( logType, logData ); }
+  if ( ackState !== 'acknowledged' ) { return logger.logEvent( Verbosity, logType, logData ); }
   return await completion;
 };//*/
 const envStats = asBoolean( fs.existsSync( './.env' ) ? fs.statSync( './.env' ).isFile() && fs.statSync( './.env' ).size > 0 : false );/*
@@ -62,7 +64,6 @@ logEvent( 'log:' + ( envStats ? 'success' : 'error' ), ( envStats ? { message: '
 if ( !envStats?.isFile() || envStats.size < 1 ) { throw new Err( 'Start aborted.', { cause: 'Missing or empty «root»/.env file.' } ); }
 else { const yayMsg = ansi.success( 'Found non-empty «root»/.env file.' ); console.log( yayMsg ); console.warn( yayMsg ); }
 const zettel = {
-  config: buildPath( { ext: 'json', name: 'config' } ),
   contacts: buildPath( { ext: 'json', name: 'contacts', type: 'jsonObjects' } ),
   db: buildPath( { type: 'mongodb' } ),
 //  discord: buildPath( { ext: 'js', name: 'clientDiscord', type: 'functions' } ),
@@ -73,14 +74,14 @@ const zettel = {
   languages: buildPath( { type: 'i18n' } ),
   timeFormat: buildPath( { ext: 'json', name: 'time', type: 'jsonObjects' } ),
   utilities: buildPath( { group: 'Utilities', type: 'functions' } ),
-//  webDash: buildPath( { ext: 'js', name: 'server', type: 'webDashboard' } ),
+//  webDash: buildPath( { ext: 'js', name: 'server', type: 'webDashboard' } )
 };
 const { EventEmitter } = require( 'events' );
 const bot = {
   ansi: ansi,
   ascii: require( 'ascii-table' ),
   buildPath: buildPath,
-  config: require( zettel.config.path ),
+  config: config,
 //  djs: require( 'discord.js' ),
   e: fs.statSync( './package.json' ).birthtime,
   env: process.env,
@@ -90,13 +91,13 @@ const bot = {
   secrets: {},
   timeFormat: require( zettel.timeFormat.path ),
   utils: utils,
-  z: zettel,
+  z: zettel
 };
-bot.events.setMaxListeners( bot.config.maxEvents ?? 10 );
+bot.events.setMaxListeners( maxEvents ?? 10 );
 module.exports = bot;
-//logger.initialize( bot.events );
+//logger.initialize( bot.events, Verbosity );
 bot.secrets = getSecrets( 'Core' );
-const { config, env, z } = bot;
+const { env, z } = bot;
 const getDatabaseVersions = ( group ) => {
   Object.entries( group ).forEach( ( [ key, value ] ) => {
     if ( isPlainObject( value ) ) { getDatabaseVersions( value ); }
