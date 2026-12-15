@@ -25,15 +25,36 @@ const fs = require( 'fs' );
 const utils = require( './functions/utils.js' )();
 const { asBoolean, buildPath, getSecrets, isPlainObject } = utils;
 const Err = require( buildPath( { ext: 'js', name: 'Err', type: 'functions' } ).path );/*
+const LOG_ACK_TIMEOUT = 1000;
 const logger = require( './functions/logger.js' );
 const logEvent = async ( logType, logData, bot = null ) => {
   const canEmit = typeof bot?.events?.emit === 'function';
-  if ( canEmit ) {
-    bot.events.emit( logType, logData );
+  if ( !canEmit ) { return logger.logEvent( logType, logData, bot ); }
+  let acknowledge, ackState = 'pending', ackTimer;
+  const receipt = new Promise( resolve => {
+    ackTimer = setTimeout( () => { ackState = 'timedout'; resolve( null ); }, LOG_ACK_TIMEOUT );
+    acknowledge = completion => {
+      if ( ackState !== 'pending' ) { return false; }
+      ackState = 'acknowledged';
+      clearTimeout( ackTimer );
+      resolve( completion );
+      return true;
+    };
+  } );
+  try {
+    const emitted = bot.events.emit( 'doLog', logType, logData, acknowledge );
+    if ( !emitted ) {
+      clearTimeout( ackTimer );
+      return logger.logEvent( logType, logData, bot );
+    }
   }
-  else {
-    logger.logEvent( logType, logData );
+  catch ( error ) {
+    clearTimeout( ackTimer );
+    if ( ackState !== 'acknowledged' ) { return logger.logEvent( logType, logData, bot ); }
   }
+  const completion = await receipt;
+  if ( ackState !== 'acknowledged' ) { return logger.logEvent( logType, logData, bot ); }
+  return await completion;
 };
 const envStats = asBoolean( fs.existsSync( './.env' ) ? fs.statSync( './.env' ).isFile() && fs.statSync( './.env' ).size > 0 : false );
 logEvent( 'log:' + ( envStats ? 'success' : 'error' ), ( envStats ? { message: 'Found non-empty «root»/.env file.' } :

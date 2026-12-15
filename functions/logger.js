@@ -15,13 +15,12 @@ else { fileSet.forEach( file => {
 } ); }
 
 /* need to figure out how to make this not an issue for before the event emitter is initialized in index.js bot object//*/
-bot.events.on( 'doLog', ( logType, logObject, bot = null ) => {
-  doLogging( { data: logObject, type: logType } )
-    .then( result => acknowledge( result ) )
-    .catch( error => acknowledge( { error: error } ) );
+bot.events.on( 'doLog', ( logType, logObject, acknowledge ) => {
+  const completion = Promise.resolve().then( () => doLogging( { data: logObject, type: logType } );
+  acknowledge( completion );
 } );
 
-const logEvent = ( logType, logObject, bot = null ) => { doLogging( { data: logObject, type: logType } ); };
+const logEvent = ( logType, logObject, bot = null ) => { return doLogging( { data: logObject, type: logType } ); };
 
 const sendToConsole = ( logObject ) => { require( buildPath( { ...modData, group: 'loggers', name: 'logConsole' } ).path )( logObject ); };
 
