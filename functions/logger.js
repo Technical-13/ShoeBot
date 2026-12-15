@@ -3,19 +3,6 @@ const ansi = require( './Utilities/ansi.js' );
 const buildPath = require( './Utilities/buildPath.js' );
 const modPath = ansi.path( buildPath( modData ).path );
 const fs = require( 'fs' );
-const knownErrorPlatforms = {};
-const platformsPath = buildPath( { group: [ 'loggers', 'standardizers' ], type: 'functions' } ).path;
-const strDefinition = 'error handler platform definitions';
-try {
-  const fileSet = fs.readdirSync( platformsPath, { withFileTypes: true } ).filter( file => file.isFile() && file.name.endsWith( '.js' ) );
-  if ( !fileSet.length ) { console.log( ansi.caution( 'No %s found in `%s` by: %s' ), strDefinition, ansi.path( platformsPath ), ansi.path( modPath ) ); }
-  else { fileSet.forEach( file => {
-    const filename = ( file.name ? file.name.slice( 0, -3 ) : '' );
-    if ( filename.toLowerCase() ) { knownErrorPlatforms[ filename.toLowerCase() ] = require( platformsPath + '/' + file.name ); }
-    else { console.log( ansi.caution( 'Found invalid file name `%s/%s` loading %s in: %s' ), ansi.path( platformsPath ), ansi.bold( file.name ), strDefinition, ansi.path( modPath ) ); }
-  } ); }
-}
-catch ( errObject ) { doLogging( { data: { cSpecifiers: [ modPath, strDefinition, ansi.path( platformsPath ) ], message: '%s %s directory, %s, is missing.' }, type: 'log:error' } ); }
 
 const eventListener = ( logType, logObject, acknowledge, verbosity = 5 ) => {
   const completion = Promise.resolve().then( () => doLogging( { data: logObject, type: logType, verbosity: verbosity } ) );
@@ -24,14 +11,14 @@ const eventListener = ( logType, logObject, acknowledge, verbosity = 5 ) => {
 
 const initialize = ( events, verbosity ) => {
   if ( events.eventNames().indexOf( 'doLog' ) !== -1 ) { logEvent( verbosity, 'log:warn', { message: 'Logger already running, use `reinitialize` instead if you are trying to reset it.' } ); return; }
-  events.on( 'doLog', eventListener( logType, logObject, acknowledge, verbosity = 5 ) );
+  events.on( 'doLog', eventListener );
 };
 
 const reinitialize = ( events, verbosity ) => {
   if ( events.eventNames().indexOf( 'doLog' ) === -1 ) { logEvent( verbosity, 'log:warn', { message: 'Logger not detected, please use `initialize` instead.' } ); return; }
-  do { events.removeListener( 'doLog', eventListener( logType, logObject, acknowledge ) ); }
+  do { events.removeListener( 'doLog', eventListener ); }
   while ( events.eventNames().indexOf( 'doLog' ) !== -1 );
-  events.on( 'doLog', eventListener( logType, logObject, acknowledge, verbosity = 5 ) );
+  events.on( 'doLog', eventListener );
 };
 
 const logEvent = ( verbosity, logType, logObject ) => { return doLogging( { data: logObject, type: logType, verbosity: verbosity } ); };
@@ -63,5 +50,19 @@ const doLogging = async ( { data, type, verbosity } ) => {
   ] );
   return { logObject: logObject, outputs: { console: outputs[ 0 ], database: outputs[ 1 ], file: outputs[ 2 ] } };
 };
+
+const knownErrorPlatforms = {};
+const platformsPath = buildPath( { group: [ 'loggers', 'standardizers' ], type: 'functions' } ).path;
+const strDefinition = 'error handler platform definitions';
+try {//console stuff here should use doLogging() instead.
+  const fileSet = fs.readdirSync( platformsPath, { withFileTypes: true } ).filter( file => file.isFile() && file.name.endsWith( '.js' ) );
+  if ( !fileSet.length ) { console.log( ansi.caution( 'No %s found in `%s` by: %s' ), strDefinition, ansi.path( platformsPath ), ansi.path( modPath ) ); }
+  else { fileSet.forEach( file => {
+    const filename = ( file.name ? file.name.slice( 0, -3 ) : '' );
+    if ( filename.toLowerCase() ) { knownErrorPlatforms[ filename.toLowerCase() ] = require( platformsPath + '/' + file.name ); }
+    else { console.log( ansi.caution( 'Found invalid file name `%s/%s` loading %s in: %s' ), ansi.path( platformsPath ), ansi.bold( file.name ), strDefinition, ansi.path( modPath ) ); }
+  } ); }
+}
+catch ( errObject ) { doLogging( { data: { cSpecifiers: [ modPath, strDefinition, ansi.path( platformsPath ) ], message: '%s %s directory, %s, is missing.' }, type: 'log:error' } ); }
 
 module.exports = { initialize, logEvent, reinitialize };

@@ -44,7 +44,7 @@ const logEvent = async ( logType, logData, bot = null ) => {
     };
   } );
   try {
-    const emitted = bot.events.emit( 'doLog', logType, logData, acknowledge );
+    const emitted = bot.events.emit( 'doLog', logType, logData, acknowledge, Verbosity );
     if ( !emitted ) {
       clearTimeout( ackTimer );
       return logger.logEvent( Verbosity, logType, logData );
