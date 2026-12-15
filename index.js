@@ -25,8 +25,8 @@ const fs = require( 'fs' );
 const utils = require( './functions/utils.js' )();
 const { asBoolean, buildPath, getSecrets, isPlainObject } = utils;
 const config = require( buildPath( { ext: 'json', name: 'config' } ).path );
-const cnslVrbsty = ( def ) => config.Verbosity || def || 5;
-const Err = require( buildPath( { ext: 'js', name: 'Err', type: 'functions' } ).path );/*
+const cnslVrbsty = ( def ) => config.Verbosity ?? def ?? 5;
+const Err = require( buildPath( { ext: 'js', name: 'Err', type: 'functions' } ).path );//*
 const LOG_ACK_TIMEOUT = 1000;
 const logger = require( './functions/logger.js' );
 const logEvent = async ( logType, logData, bot = null ) => {
@@ -58,7 +58,7 @@ const logEvent = async ( logType, logData, bot = null ) => {
   if ( ackState !== 'acknowledged' ) { return logger.logEvent( cnslVrbsty(), logType, logData ); }
   return await completion;
 };//*/
-const envStats = asBoolean( fs.existsSync( './.env' ) ? fs.statSync( './.env' ).isFile() && fs.statSync( './.env' ).size > 0 : false );/*
+const envStats = asBoolean( fs.existsSync( './.env' ) ? fs.statSync( './.env' ).isFile() && fs.statSync( './.env' ).size > 0 : false );//*
 logEvent( 'log:' + ( envStats ? 'success' : 'error' ), ( envStats ? { message: 'Found non-empty «root»/.env file.' } :
   { message: 'Start aborted.', cause: ( fs.existsSync( './.env' ) ? 'Found an empty' : 'Missing' ) + ' «root»/.env file.' } ) );//*/
 if ( !envStats?.isFile() || envStats.size < 1 ) { throw new Err( 'Start aborted.', { cause: 'Missing or empty «root»/.env file.' } ); }
@@ -95,7 +95,7 @@ const bot = {
 };
 bot.events.setMaxListeners( config.maxEvents ?? 10 );
 module.exports = bot;
-//logger.initialize( bot.events, cnslVrbsty() );
+logger.initialize( bot.events, cnslVrbsty() );
 bot.secrets = getSecrets( 'Core' );
 const { env, z } = bot;
 const getDatabaseVersions = ( group ) => {
@@ -105,7 +105,7 @@ const getDatabaseVersions = ( group ) => {
       let newDate = new Date( value );
       if ( Number.isNaN( newDate.getTime() ) ) {
         newDate = new Date( 0 );
-        //logEvent( 'log:warn', { cSpecifiers: [ key, value, newDate ], message: 'config.dbData.ver.%s value of `%o` could not be coerced into a valid Date.\n\tDefaulting to %o' } );
+        logEvent( 'log:warn', { cSpecifiers: [ key, value, newDate ], message: 'config.dbData.ver.%s value of `%o` could not be coerced into a valid Date.\n\tDefaulting to %o' } );
         console.log( ansi.warn( 'config.dbData.ver.%s value of `%o` could not be coerced into a valid Date.\n\tDefaulting to %o' ), key, value, newDate );
       }
       config.dbData.ver[ key ] = newDate;
