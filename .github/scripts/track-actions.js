@@ -315,9 +315,7 @@ async function processAction( github, context, action, core ) {
   const refs = [ ...action.refs ];
   const releaseRefs = refs.filter( ref => parseVersion( ref ) );
   if ( !releaseRefs.length ) { core.warning( 'No recognizable release references found for' + action.path + ': ' + refs.join( ', ' ) ); return null; }
-  refs.filter( ref => !parseVersion( ref ) ).forEach( ref => {
-    core.warning( 'Skipping unsupported release reference ' + action.path + '@' + ref + '.' );
-  } );
+  refs.filter( ref => !parseVersion( ref ) ).forEach( ref => { core.warning( 'Skipping unsupported release reference ' + action.path + '@' + ref + '.' ); } );
   const latest = tags[ tags.length - 1 ].name;
   const needsUpdate = releaseRefs.some( ref => !isCurrent( ref, latest ) );
   const existing = await findIssue( github, context, action.key );
