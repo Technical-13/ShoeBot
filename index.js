@@ -22,13 +22,9 @@ const modData = { ext: 'js', name: 'index' };
 require( 'dotenv' ).config();
 const ansi = require( './functions/ansi.js' );
 const fs = require( 'fs' );
-const { execFileSync } = require( 'child_process' );
 const utils = require( './functions/utils.js' )();
 const { asBoolean, buildPath, getSecrets, isPlainObject } = utils;
-const configPath = buildPath( { ext: 'json', name: 'config' } ).path;
-const config = require( configPath );
-config.Version.push( execFileSync( 'git', [ 'rev-parse', '--short', 'HEAD' ], { cwd: process.cwd(), encoding: 'utf8' } ).trim() );
-config.Version.push( fs.statSync( configPath ).mtime );
+const config = require( buildPath( { ext: 'json', name: 'config' } ).path );
 const cnslVrbsty = ( def ) => config.Verbosity ?? def ?? 5;
 const Err = require( buildPath( { ext: 'js', name: 'Err', type: 'functions' } ).path );//*
 const LOG_ACK_TIMEOUT = 1000;

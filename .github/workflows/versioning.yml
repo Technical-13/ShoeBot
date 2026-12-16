@@ -1,0 +1,9 @@
+name: Update JSON Package Version Data
+
+on:
+  workflow_dispatch:
+    inputs:
+      mark_as_release:
+        description: 'Mark the current commit as a new minor version release.'
+      resolve_branches:
+        description: 'Mark untracked branch as next major version release or ignored.'

@@ -185,6 +185,5 @@
     },
     "Port": 3000
   },
-  "Verbosity": 5,
-  "Version": [ 3, 0 ]
+  "Verbosity": 5
 }

@@ -1,15 +1,11 @@
 const modData = { ext: 'js', group: 'loggers', name: 'logConsole', type: 'functions' };
-const fs = require( 'fs' );
-const { execFileSync } = require( 'child_process' );
 const buildPath = require( '../Utilities/buildPath.js' );
 const zettel = {
   ansi: buildPath( { ext: 'js', name: 'ansi', type: 'functions' } ),
-  config: buildPath( { ext: 'json', name: 'config' } )
+  paket: buildPath( { ext: 'json', name: 'package' } )
 };
 const ansi = require( zettel.ansi.path );
-const config = require( zettel.config.path );
-config.Version.push( execFileSync( 'git', [ 'rev-parse', '--short', 'HEAD' ], { cwd: process.cwd(), encoding: 'utf8' } ).trim() );
-config.Version.push( fs.statSync( zettel.config.path ).mtime );
+const paket = require( zettel.paket.path );
 
 /**
  * Sends a prepared log object to the console.
@@ -19,8 +15,8 @@ config.Version.push( fs.statSync( zettel.config.path ).mtime );
 module.exports = ( logObject ) => {
   const { data, timestamp, type, verbosity } = logObject;
   const { cSpecifiers, message } = { cSpecifiers: [], message: '', ...data };
-  const time = timestamp.toISOString();
-  const tag = ansi.v[ verbosity ]( config.Name + ' v' + config.Version.join( '.' ) + '.' + time );
+  const time = '[' + timestamp.toISOString() + ']';
+  const tag = ansi.v[ verbosity ]( '[' + paket.name + ' v' + paket.version + ']' );
   let output = [ '%s %s %o', tag, type, data ];
   if ( typeof message === 'string' && message.trim().length ) { output = [ '%s: ' + message, tag, ...cSpecifiers ]; }
 
