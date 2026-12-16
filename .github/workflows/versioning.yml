@@ -1,9 +1,54 @@
-name: Update JSON Package Version Data
+name: Update Package Version Data
 
 on:
+  push:
+    branches:
+      - '**'
+
   workflow_dispatch:
     inputs:
       mark_as_release:
         description: 'Mark the current commit as a new minor version release.'
-      resolve_branches:
-        description: 'Mark untracked branch as next major version release or ignored.'
+        type: boolean
+        required: false
+        default: false
+
+      resolve_branch:
+        description: 'Resolve this untracked branch.'
+        type: choice
+        required: false
+        options:
+          - ignore
+          - major
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: versioning
+  cancel-in-progress: false
+
+jobs:
+  versioning:
+    name: Update package version metadata
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout current branch
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref }}
+
+      - name: Configure Git
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+
+      - name: Update version metadata
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const { run } = require( './.github/scripts/versioning.js' );
+
+            await run( { github, context, core } );

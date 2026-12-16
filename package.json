@@ -5,6 +5,7 @@
   "versionData": [
     {
       "branch": "error-of-demogorgon",
+      "offsetPatches": 7,
       "patches": 60,
       "releases": [
         "2026-09-06T15:11:00Z"

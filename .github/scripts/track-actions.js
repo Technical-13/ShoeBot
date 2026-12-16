@@ -3,7 +3,12 @@
 const fs = require( 'node:fs' );
 const path = require( 'node:path' );
 
-const ACTION_LABELS = [ 'actions', 'dependency tracking' ];
+const githubUtils = require( './githubUtils' );
+const ACTION_DEFINITIONS = [
+  { name: 'actions', color: '0366d6', description: 'GitHub Actions tracking' },
+  { name: 'dependency tracking', color: '5319e7', description: 'Dependency release tracking' }
+];
+
 const ISSUE_MARKER = '<!-- action-tracking:';
 const ISSUE_PR_START = '<!-- action-tracking-prs:start -->';
 const ISSUE_PR_END = '<!-- action-tracking-prs:end -->';
@@ -241,26 +246,6 @@ function makeIssueBody( action, latest, history, existingBody = '' ) {
   return lines.join( '\n' );
 }
 
-/** Ensures the tracking labels exist in the repository.
- *
- * @param { Object } github
- * @param { Object } context
- */
-async function ensureLabels( github, context ) {
-  const { owner, repo } = context.repo;
-  const labels = await github.paginate( github.rest.issues.listLabelsForRepo, { owner, repo, per_page: 100 } );
-  const existing = new Set( labels.map( label => label.name ) );
-  const definitions = [
-    { name: 'actions', color: '0366d6', description: 'GitHub Actions tracking' },
-    { name: 'dependency tracking', color: '5319e7', description: 'Dependency release tracking' }
-  ];
-  for ( const label of definitions ) {
-    if ( existing.has( label.name ) ) continue;
-    try { await github.rest.issues.createLabel( { owner, repo, ...label } ); }
-    catch ( error ) { if ( error.status !== 422 ) throw error; }
-  }
-}
-
 /** Finds an existing issue for an action path.
  *
  * @param { Object } github
@@ -300,7 +285,8 @@ async function getOrCreateIssue( github, context, action, latest, history, exist
     }
     return existing;
   }
-  const result = await github.rest.issues.create( { owner, repo, title, body, labels: ACTION_LABELS } );
+  const labels = await githubUtils.getLabels( github, context, ACTION_DEFINITIONS );
+  const result = await github.rest.issues.create( { owner, repo, title, body, labels } );
   return result.data;
 }
 
@@ -433,7 +419,6 @@ async function processDependabotPR( github, context, core ) {
  * @param { Object } options.core
  */
 async function run( { github, context, core } ) {
-  await ensureLabels( github, context );
   if ( context.eventName === 'pull_request' ) { await processDependabotPR( github, context, core ); return; }
   const actions = scanWorkflows();
   for ( const action of actions.values() ) { await processAction( github, context, action, core ); }
