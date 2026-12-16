@@ -7,19 +7,16 @@ on:
 
   workflow_dispatch:
     inputs:
-      mark_as_release:
-        description: 'Mark the current commit as a new minor version release.'
-        type: boolean
-        required: false
-        default: false
-
-      resolve_branch:
-        description: 'Resolve this untracked branch.'
+      operation:
+        description: 'Choose how to process this branch.'
         type: choice
-        required: false
+        required: true
+        default: manual
         options:
-          - ignore
+          - manual
+          - minor
           - major
+          - ignore
 
 permissions:
   contents: write
@@ -39,6 +36,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           ref: ${{ github.ref }}
+          fetch-depth: 0
 
       - name: Configure Git
         run: |
