@@ -57,7 +57,7 @@ function bootstrapSharedMetadata( packageData, branch, defaultBranch ) {
  * @returns { Array }
  */
 function getCommits() {
-  return runCommand( 'git', [ 'log', '--format=%H%x09%ct%x09%cI%x09%s', 'HEAD' ] )
+  return runCommand( 'git', [ 'log', '--no-merges', '--format=%H%x09%ct%x09%cI%x09%s', 'HEAD' ] )
     .split( '\n' ).filter( Boolean ).map( line => {
       const [ sha, timestamp, isoTimestamp, ...subjectParts ] = line.split( '\t' );
       return { sha, timestamp: Number( timestamp ), isoTimestamp, subject: subjectParts.join( '\t' ) };
