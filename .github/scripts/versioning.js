@@ -107,13 +107,17 @@ function updateVersion( packageData ) {
  *
  * @param { Object } entry
  * @param { Array } commits
+ * @param { Object } core
  */
-function updateBranchEntry( entry, commits ) {
+function updateBranchEntry( entry, commits, core ) {
   if ( !Array.isArray( entry.releases ) || !entry.releases.length ) { throw new Error( 'Version entry for "' + entry.branch + '" must contain at least one release timestamp.' ); }
   const releaseTimestamp = Date.parse( entry.releases[ entry.releases.length - 1 ] ) / 1000;
   if ( !Number.isFinite( releaseTimestamp ) ) { throw new Error( 'The latest release timestamp for "' + entry.branch + '" is invalid.' ); }
-  const offsetPatches = entry.offsetPatches ?? 0;
-  if ( !Number.isInteger( offsetPatches ) ) { core.warn( 'Ignoring non-integer "offsetPatches" for "' + entry.branch + '"' ); offsetPatches = 0; }
+  let offsetPatches = entry.offsetPatches ?? 0;
+  if ( !Number.isInteger( offsetPatches ) ) {
+    core.warning( 'Ignoring non-integer (' + typeof offsetPatches + ') "offsetPatches" of " ' + offsetPatches + ' " for "' + entry.branch + '"' );
+    offsetPatches = 0;
+  }
   const latestCommit = getLatestSourceCommit( commits );
   entry.patches = commits.filter( commit => commit.timestamp > releaseTimestamp ).length + offsetPatches;
   entry.short = latestCommit.sha.slice( 0, 7 );
@@ -163,20 +167,23 @@ function commitPackageData( branch ) {
  * @returns { Array }
  */
 function getRemoteBranches() {
-  return runCommand( 'git', [ 'for-each-ref', '--format=%(refname:short)', 'refs/remotes/origin' ] )
-    .split( '\n' ).filter( ref => ref && ref !== 'origin/HEAD' ).map( ref => ref.slice( 'origin/'.length ) );
+  const prefix = 'refs/remotes/origin/';
+  return runCommand( 'git', [ 'for-each-ref', '--format=%(refname)', 'refs/remotes/origin' ] ).split( '\n' )
+    .filter( ref => ref.startsWith( prefix ) && ref !== prefix + 'HEAD' ).map( ref => ref.slice( prefix.length ) ).filter( Boolean );
 }
 
 /** Synchronizes shared version metadata while preserving branch-specific package fields.
  *
  * @param { Object } packageData
  * @param { string } currentBranch
+ * @param { Object } core
  */
-function synchronizeBranches( packageData, currentBranch ) {
+function synchronizeBranches( packageData, currentBranch, core ) {
   commitPackageData( currentBranch );
   const branches = getRemoteBranches();
   branches.forEach( branch => {
-    if ( branch === currentBranch ) return;
+    if ( !branch ) { core.info( 'Skipping remote branch returned without a name.' ); return; }
+    if ( branch === currentBranch ) { return; }
     runCommand( 'git', [ 'checkout', '-B', branch, 'origin/' + branch ] );
     const branchPackage = getPackageData();
     branchPackage.versionData = JSON.parse( JSON.stringify( packageData.versionData ) );
@@ -346,7 +353,7 @@ async function run( { github, context, core } ) {
     const commits = result.action === 'ignore' ? [] : getSourceCommits( getCommits() );
     const { entry } = getBranchEntry( packageData, branch );
     switch ( result.action ) {
-      case 'recalculate': updateBranchEntry( entry, commits ); break;
+      case 'recalculate': updateBranchEntry( entry, commits, core ); break;
       case 'release':
         entry.releases.push( getTimestamp( context ) );
         entry.patches = 0;
@@ -371,7 +378,7 @@ async function run( { github, context, core } ) {
   }
   updateVersion( packageData );
   savePackageData( packageData );
-  synchronizeBranches( packageData, branch );
+  synchronizeBranches( packageData, branch, core );
   await trackUntrackedBranches( github, context, packageData );
   return result;
 }
