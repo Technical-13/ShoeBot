@@ -73,6 +73,7 @@ const zettel = {
   initDB: buildPath( { ext: 'js', name: 'initialize', type: 'mongodb' } ),
   json: buildPath( { type: 'jsonObjects' } ),
   languages: buildPath( { type: 'i18n' } ),
+  paket: buildPath( { ext: 'json', name: 'package' } ),
   timeFormat: buildPath( { ext: 'json', name: 'time', type: 'jsonObjects' } ),
   utilities: buildPath( { group: 'Utilities', type: 'functions' } ),
 //  webDash: buildPath( { ext: 'js', name: 'server', type: 'webDashboard' } )
@@ -84,7 +85,7 @@ const bot = {
   buildPath: buildPath,
   config: config,
 //  djs: require( 'discord.js' ),
-  e: fs.statSync( './package.json' ).birthtime,
+  e: fs.statSync( zettel.paket.path ).birthtime,
   env: process.env,
   Err: Err,
   events: new EventEmitter(),

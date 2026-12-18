@@ -5,6 +5,8 @@ const ansi = {
   caution: chalk.bold.yellow,
   dbErr: chalk.bold.cyan.inverse,
   error: chalk.bold.redBright,
+  fatal: chalk.bold.yellow.bgRedBright,
+  network: chalk.bold.cyan,
   path: chalk.bold.hex( '#FFA500' ),
   persona: chalk.bold.hex( '#FF5555' ),
   success: chalk.bold.greenBright,
