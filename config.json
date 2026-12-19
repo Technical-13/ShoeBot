@@ -13,6 +13,13 @@
   },
   "idn": "shoe",
   "language": "en-US",
+  "Logging": {
+    "crashPath": "$/Crash ({Date:Y-m-d@H-i-s}).log",
+    "initializationPath": "$/logs/Initialization ({Date:Y-m-d@H-i-s}).log",
+    "loggerPath": "$/logs/{Date:Y}/{Date:M}/{Date:j@S}.log",
+    "loggerDuration": 86400,
+    "loggerMaxRecords": 31
+  },
   "maxEvents": 50,
   "Name": "ShoeBot",
   "Personas": [
