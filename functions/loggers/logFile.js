@@ -1,86 +1,119 @@
 const modData = { ext: 'js', group: 'loggers', name: 'logFile', type: 'functions' };
 const fs = require( 'node:fs/promises' );
+const path = require( 'path' );
 const util = require( 'node:util' );
-
 const buildPath = require( '../Utilities/buildPath.js' );
-const config = require( buildPath( { ext: 'json', name: 'config' } ).path );
-
+const zettel = {
+  config: buildPath( { ext: 'json', name: 'config' } ),
+  dateStrings: buildPath( { ext: 'json', name: 'dateStrings', type: 'jsonObjects' } ),
+  Err: buildPath( { ext: 'js', name: 'Err', type: 'functions' } ),
+  logger: buildPath( { ext: 'js', name: 'logger', type: 'functions' } )
+};
+const config = require( zettel.config.path );
 const logging = config.Logging || {};
-const root = buildPath().path;
+const dateStrings = require( zettel.dateStrings.path );
+const { months, weekdays } = dateStrings;
+const Err = require( zettel.Err.path );
+const logger = require( zettel.logger.path );
 
-// Unique to this instance of the bot.
-const runID = Date.now() + '-' + process.pid;
+/** Validates an IANA time zone identifier.
+ *
+ * @param { string } timeZone - The IANA time zone to validate.
+ * @returns { boolean } True if valid and recognized.
+ */
+const isValidTimeZone = ( timeZone ) => {
+  if ( typeof timeZone !== 'string' || !timeZone ) { return false; }
+  try {
+    Intl.DateTimeFormat( undefined, { timeZone } );
+    return true;
+  }
+  catch ( objError ) { return false; }
+};
+const timezone = isValidTimeZone( config.Timezone ) ? config.Timezone : 'UTC';
 
-const openFiles = new Map();
-let writeQueue = Promise.resolve();
+/** Extracts date and time components using the configured timezone.
+ *
+ * @param { Date } date - The date to inspect.
+ * @returns { Object } The localized date and time components.
+ */
+const getDateParts = ( date ) => {
+  if ( !( date instanceof Date ) || Number.isNaN( date.getTime() ) ) { throw new TypeError( 'A valid Date object is required.' ); }
+  const parts = Intl.DateTimeFormat( 'en-US',
+    { day: '2-digit', fractionalSecondDigits: 3, hour: '2-digit', hourCycle: 'h23', minute: '2-digit',  month: '2-digit', second: '2-digit', timeZone: timezone, year: 'numeric' }
+  ).formatToParts( date );
+  const values = Object.fromEntries( parts.map( part => [ part.type, part.value ] ) );
+  const year = Number( values.year );
+  const month = Number( values.month );
+  const day = Number( values.day );
+  const hour = Number( values.hour );
+  const minute = Number( values.minute );
+  const second = Number( values.second );
+  const millisecond = Number( values.fractionalSecond );
+  const weekday = new Date( Date.UTC( year, month - 1, day ) ).getUTCDay();
+  return { day, hour, millisecond, minute, month, second, weekday, year };
+};
 
-/**
- * Formats a Date using the supported filename tokens.
+/** Gets the ISO week number and week-based year for a date.
+ *
+ * @param { Object } dateParts - The date components returned by getDateParts().
+ * @returns { Object } The ISO week number and corresponding year.
+ */
+const getISOWeek = ( dateParts ) => {
+  const { day, month, year } = dateParts;
+  const weekDate = new Date( Date.UTC( year, month - 1, day ) );
+  const weekday = ( weekDate.getUTCDay() + 6 ) % 7;
+  weekDate.setUTCDate( weekDate.getUTCDate() - weekday + 3 );
+  const weekYear = weekDate.getUTCFullYear();
+  const firstThursday = new Date( Date.UTC( weekYear, 0, 4 ) );
+  firstThursday.setUTCDate( firstThursday.getUTCDate() - ( ( firstThursday.getUTCDay() + 6 ) % 7 ) + 3 );
+  const week = 1 + Math.round( ( weekDate - firstThursday ) / 604800000 );
+  return { week, year: weekYear };
+};
+
+/** Formats a Date using PHP/MediaWiki-style date selectors.
  *
  * @param { Date } date - The date to format.
  * @param { string } pattern - The date format pattern.
  * @returns { string } The formatted date.
  */
 const formatDate = ( date, pattern ) => {
-  const year = date.getUTCFullYear();
-  const month = date.getUTCMonth() + 1;
-  const day = date.getUTCDate();
-  const hour = date.getUTCHours();
-  const minute = date.getUTCMinutes();
-  const second = date.getUTCSeconds();
-  const millisecond = date.getUTCMilliseconds();
-
+  const parts = getDateParts( date );
+  const { day, hour, millisecond, minute, month, second, weekday, year } = parts;
+  const { week } = getISOWeek( parts );
+  const hour12 = hour % 12 || 12;
+  const secondsSinceMidnight = hour * 3600 + minute * 60 + second;
   const tokens = {
-    YYYY: String( year ),
-    YY: String( year ).slice( -2 ),
-    MM: String( month ).padStart( 2, '0' ),
-    DD: String( day ).padStart( 2, '0' ),
-    HH: String( hour ).padStart( 2, '0' ),
-    hh: String( hour % 12 || 12 ).padStart( 2, '0' ),
-    mm: String( minute ).padStart( 2, '0' ),
-    ss: String( second ).padStart( 2, '0' ),
-    SSS: String( millisecond ).padStart( 3, '0' ),
-    GGGG: String( getISOWeekYear( date ) ),
-    WW: String( getISOWeek( date ) ).padStart( 2, '0' ),
+    A: hour < 12 ? 'AM' : 'PM',
+    a: hour < 12 ? 'am' : 'pm',
+    D: weekdays.short[ weekday ],
+    d: String( day ).padStart( 2, '0' ),
+    F: months.long[ month - 1 ],
+    G: String( hour ),
+    g: String( hour12 ),
+    H: String( hour ).padStart( 2, '0' ),
+    h: String( hour12 ).padStart( 2, '0' ),
+    i: String( minute ).padStart( 2, '0' ),
+    j: String( day ),
+    l: weekdays.long[ weekday ],
+    M: months.short[ month - 1 ],
+    m: String( month ).padStart( 2, '0' ),
+    N: String( weekday || 7 ),
+    n: String( month ),
+    s: String( second ).padStart( 2, '0' ),
+    S: String( secondsSinceMidnight ),
+    U: String( Math.floor( date.getTime() / 1000 ) ),
+    v: String( millisecond ).padStart( 3, '0' ),
+    W: String( week ).padStart( 2, '0' ),
+    w: String( weekday ),
+    Y: String( year ),
+    y: String( year ).slice( -2 ),
   };
-
-  return pattern.replace( /GGGG|YYYY|SSS|YY|MM|DD|HH|hh|mm|ss|WW/g, token => tokens[ token ] );
+  return pattern.replace( /\\(.)|([YymnFMdjHGisvWNwDlaAghUS])/g, ( match, escaped, token ) => {
+    return escaped || tokens[ token ];
+  } );
 };
 
-/**
- * Gets the ISO week number for a date.
- *
- * @param { Date } date - The date to inspect.
- * @returns { number } The ISO week number.
- */
-const getISOWeek = ( date ) => {
-  const weekDate = new Date( Date.UTC( date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate() ) );
-  const weekday = weekDate.getUTCDay() || 7;
-
-  weekDate.setUTCDate( weekDate.getUTCDate() + 4 - weekday );
-
-  const yearStart = new Date( Date.UTC( weekDate.getUTCFullYear(), 0, 1 ) );
-
-  return Math.ceil( ( ( weekDate - yearStart ) / 86400000 + 1 ) / 7 );
-};
-
-/**
- * Gets the ISO week-based year for a date.
- *
- * @param { Date } date - The date to inspect.
- * @returns { number } The ISO week-based year.
- */
-const getISOWeekYear = ( date ) => {
-  const weekDate = new Date( Date.UTC( date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate() ) );
-  const weekday = weekDate.getUTCDay() || 7;
-
-  weekDate.setUTCDate( weekDate.getUTCDate() + 4 - weekday );
-
-  return weekDate.getUTCFullYear();
-};
-
-/**
- * Gets the timestamp used to generate a log filename.
+/** Gets the timestamp used to generate a log filename.
  *
  * General logs use the start of their rotation period.
  * Crash and initialization logs use the event timestamp.
@@ -90,184 +123,63 @@ const getISOWeekYear = ( date ) => {
  * @returns { Date } The filename timestamp.
  */
 const getFileDate = ( timestamp, rotate ) => {
+  if ( !( timestamp instanceof Date ) || Number.isNaN( timestamp.getTime() ) ) { throw new TypeError( 'A valid Date object is required.' ); }
   if ( !rotate ) { return timestamp; }
-
   const duration = Number( logging.loggerDuration );
-
-  if ( !Number.isFinite( duration ) || duration <= 0 ) {
-    throw new Error( 'Logging.loggerDuration must be a positive number.' );
-  }
-
+  if ( !Number.isFinite( duration ) || duration <= 0 ) { throw new Error( 'Logging.loggerDuration must be a positive number.' ); }
   const durationMS = duration * 1000;
   const periodStart = Math.floor( timestamp.getTime() / durationMS ) * durationMS;
-
   return new Date( periodStart );
 };
 
-/**
- * Builds an absolute log path from its configured pattern.
+/** Formats a counter token using its optional start and step values.
+ *
+ * Supported formats: '', '42', ':2', and '8:5'.
+ *
+ * @param { string } pattern - The counter token configuration.
+ * @param { number } index - The zero-based counter iteration.
+ * @returns { string } The formatted counter value.
+ */
+const formatCounter = ( pattern = '', index = 0 ) => {
+  if ( !Number.isInteger( index ) || index < 0 ) { throw new RangeError( 'Counter index must be a non-negative integer.' ); }
+  const values = pattern.split( ':' );
+  if ( values.length > 2 ) { throw new Error( 'Invalid counter format.' ); }
+  let start = values[ 0 ] === '' ? 0 : Number( values[ 0 ] );
+  let step = values.length === 1 || values[ 1 ] === '' ? 1 : Number( values[ 1 ] );
+  if ( !Number.isFinite( start ) || !Number.isFinite( step ) ) { throw new Error( 'Counter start and step must be valid numbers.' ); }
+  const negAbs = ' counter standardized to an absolute value.';
+  if ( start < 0 ) { logger.logEvent( 'log:caution', 'Negative start' + negAbs, 1 ); start = Math.abs( start ); }
+  if ( step < 0 ) { logger.logEvent( 'log:caution', 'Negative step' + negAbs, 1 ); step = Math.abs( step ); }
+  if ( step === 0 ) { logger.logEvent( 'log:caution', 'Zero counter step standardized to 1.', 1 ); step = 1; }
+  return String( start + index * step );
+};
+
+/*const getRunValues = ( … ) => { …TBD… };*/
+
+/** Builds an absolute log path from its configured pattern.
  *
  * @param { string } pattern - The configured path pattern.
  * @param { Date } timestamp - The date used for date tokens.
+ * @param { number } counterIndex - The counter iteration.
  * @returns { string } The generated absolute path.
  */
-const buildLogPath = ( pattern, timestamp ) => {
-  if ( typeof pattern !== 'string' || !pattern.startsWith( '$/' ) ) {
-    throw new Error( 'Log paths must be strings beginning with "$/".' );
+const buildLogPath = ( pattern, timestamp, counterIndex = 0 ) => {
+  if ( typeof pattern !== 'string' ) {
+    throw new Err( 'Log paths must be strings beginning with "$' + path.sep + '".', { args: { pattern, timestamp, counterIndex }, module: buildPath( modData ) } );
   }
-
-  let relativePath = pattern.slice( 2 );
-
-  relativePath = relativePath.replace( /\{Date:([^}]+)\}/g, ( match, format ) => {
-    return formatDate( timestamp, format );
-  } );
-
-  const parsed = path.parse( relativePath );
-  const groups = parsed.dir ? parsed.dir.split( path.sep ) : [];
-
-  const pathData = {
-    ext: parsed.ext ? parsed.ext.slice( 1 ) : '',
-    name: parsed.name,
-  };
-
-  if ( groups.length ) { pathData.group = groups; }
-
+  let relativePath = pattern.replace( /\\/g, '/' );
+  if ( !relativePath.startsWith( '$/' ) ) { logger.logEvent( 'log:caution', 'Log path does not begin with "$' + path.sep + '".  Assuming path starts from root directory.' ); }
+  else if ( relativePath.startsWith( '$/' ) ) { relativePath = relativePath.slice( 2 ); }
+  relativePath = relativePath.replace( /\{Date:([^}]+)\}/g, ( match, format ) => { return formatDate( timestamp, format ); } );
+  relativePath = relativePath.replace( /\{Counter(?::([^}]*))?\}/g, ( match, format = '' ) => { return formatCounter( format, counterIndex ); } );
+  const segments = relativePath.split( '/' );
+  const filename = segments.pop();
+  if ( !filename ) { throw new Err( 'Log path must include a filename.', { args: { pattern, timestamp, counterIndex }, module: buildPath( modData ) } ); }
+  const extensionIndex = filename.lastIndexOf( '.' );
+  const name = extensionIndex > 0 ? filename.slice( 0, extensionIndex ) : filename;
+  const ext = extensionIndex > 0 ? filename.slice( extensionIndex + 1 ) : '';
+  const pathData = { ext, name };
+  if ( segments[ 0 ] === 'logs' ) { pathData.type = segments.shift(); }
+  if ( segments.length ) { pathData.groups = segments; }
   return buildPath( pathData ).path;
-};
-
-/**
- * Resolves a unique filename for this run.
- *
- * Existing files are never reused. A counter is added when a filename
- * collision occurs, whether or not the pattern includes {Counter}.
- *
- * @param { string } pattern - The configured path pattern.
- * @param { Date } timestamp - The date used for filename generation.
- * @returns { Promise< string > } The unique absolute filename.
- */
-const getLogFile = async ( pattern, timestamp ) => {
-  const cacheKey = pattern + '|' + timestamp.getTime();
-
-  if ( openFiles.has( cacheKey ) ) { return openFiles.get( cacheKey ); }
-
-  const relativePattern = pattern.replace( /\{Date:([^}]+)\}/g, ( match, format ) => {
-    return formatDate( timestamp, format );
-  } );
-
-  const hasCounter = relativePattern.includes( '{Counter}' );
-  let counter = 1;
-
-  while ( true ) {
-    const counterPath = relativePattern.replace( /\{Counter\}/g, String( counter ) );
-    const parsed = path.parse( counterPath );
-    const groups = parsed.dir ? parsed.dir.split( path.sep ) : [];
-
-    let filename = parsed.name;
-
-    // Every run gets its own files, even within the same rotation period.
-    filename += ' (' + runID + ')';
-
-    if ( !hasCounter && counter > 1 ) {
-      filename += ' (' + counter + ')';
-    }
-
-    const pathData = {
-      ext: parsed.ext ? parsed.ext.slice( 1 ) : '',
-      name: filename,
-    };
-
-    if ( groups.length ) { pathData.group = groups; }
-
-    const fullPath = buildPath( pathData ).path;
-
-    await fs.mkdir( path.dirname( fullPath ), { recursive: true } );
-
-    try {
-      const file = await fs.open( fullPath, 'wx' );
-      await file.close();
-
-      openFiles.set( cacheKey, fullPath );
-
-      return fullPath;
-    }
-    catch ( error ) {
-      if ( error.code !== 'EEXIST' ) { throw error; }
-      counter++;
-    }
-  }
-};
-
-/**
- * Formats a prepared log envelope as readable text.
- *
- * @param { Object } logObject - The prepared logger envelope.
- * @returns { string } The formatted log record.
- */
-const formatRecord = ( logObject ) => {
-  const { data, timestamp, type, verbosity } = logObject;
-
-  const header = '[' + timestamp.toISOString() + '] [' + type + '] [verbosity ' + verbosity + ']';
-  const content = util.inspect( data, {
-    breakLength: 120,
-    colors: false,
-    compact: false,
-    depth: null,
-  } );
-
-  return header + '\n' + content + '\n\n';
-};
-
-/**
- * Writes a prepared log object to its configured destination.
- *
- * @param { Object } logObject - The prepared logger envelope.
- * @returns { Promise< void > } Resolves when the record has been written.
- */
-const writeLog = async ( logObject ) => {
-  const { timestamp, type } = logObject;
-  const eventDate = timestamp instanceof Date ? timestamp : new Date( timestamp );
-
-  if ( Number.isNaN( eventDate.getTime() ) ) {
-    throw new Error( 'Invalid log timestamp received.' );
-  }
-
-  let pattern;
-  let fileDate = eventDate;
-  let rotate = false;
-
-  switch ( type ) {
-    case 'log:fatal':
-      pattern = logging.crashPath;
-      break;
-
-    case 'log:initialization':
-      pattern = logging.initializationPath;
-      break;
-
-    default:
-      pattern = logging.loggerPath;
-      rotate = true;
-      fileDate = getFileDate( eventDate, rotate );
-  }
-
-  const fullPath = await getLogFile( pattern, fileDate );
-
-  await fs.appendFile( fullPath, formatRecord( logObject ), 'utf8' );
-};
-
-/**
- * Sends a prepared log object to a log file.
- *
- * Writes are serialized to avoid overlapping file operations.
- *
- * @param { Object } logObject - The prepared logger envelope.
- * @returns { Promise< void > } Resolves when the record has been written.
- */
-module.exports = ( logObject ) => {
-  const write = writeQueue.then( () => writeLog( logObject ) );
-
-  // Keep the queue usable if an individual write fails.
-  writeQueue = write.catch( () => {} );
-
-  return write;
 };

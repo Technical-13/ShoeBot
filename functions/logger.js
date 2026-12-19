@@ -11,7 +11,7 @@ const eventListener = ( logType, logObject, acknowledge, verbosity = 5 ) => {
 
 const initialize = ( events, verbosity ) => {
   if ( events.listenerCount( 'doLog', eventListener ) > 0 ) {
-    logEvent( verbosity, 'log:warn', { message: 'Logger already running, use `reinitialize` instead if you are trying to reset it.' } );
+    logEvent( 'log:warn', { message: 'Logger already running, use `reinitialize` instead if you are trying to reset it.' }, verbosity );
     return;
   }
   events.on( 'doLog', eventListener );
@@ -19,7 +19,7 @@ const initialize = ( events, verbosity ) => {
 
 const reinitialize = ( events, verbosity ) => {
   if ( events.listenerCount( 'doLog', eventListener ) === 0 ) {
-    logEvent( verbosity, 'log:warn', { message: 'Logger not detected, please use `initialize` instead.' } );
+    logEvent( 'log:warn', { message: 'Logger not detected, please use `initialize` instead.' }, verbosity );
     return;
   }
   do { events.removeListener( 'doLog', eventListener ); }
@@ -27,7 +27,7 @@ const reinitialize = ( events, verbosity ) => {
   events.on( 'doLog', eventListener );
 };
 
-const logEvent = ( verbosity, logType, logObject ) => { return doLogging( { data: logObject, type: logType, verbosity: verbosity } ); };
+const logEvent = ( logType, logObject, verbosity = 5 ) => { return doLogging( { data: logObject, type: logType, verbosity: verbosity } ); };
 const sendToPathData = { ...modData, group: 'loggers' };
 const sendToConsole = ( logObject ) => { return require( buildPath( { ...sendToPathData, name: 'logConsole' } ).path )( logObject ); };
 const sendToDatabase = ( logObject ) => { return require( buildPath( { ...sendToPathData, name: 'logDatabase' } ).path )( logObject ); };

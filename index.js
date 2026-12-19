@@ -18,6 +18,7 @@
  * @requires dotenv
  * @requires chalk
  */
+const startedAt = new Date();
 const modData = { ext: 'js', name: 'index' };
 require( 'dotenv' ).config();
 const ansi = require( './functions/ansi.js' );
@@ -31,7 +32,7 @@ const LOG_ACK_TIMEOUT = 1000;
 const logger = require( './functions/logger.js' );
 const logEvent = async ( logType, logData, bot = null ) => {
   const canEmit = typeof bot?.events?.emit === 'function';
-  if ( !canEmit ) { return logger.logEvent( cnslVrbsty(), logType, logData ); }
+  if ( !canEmit ) { return logger.logEvent( logType, logData, cnslVrbsty() ); }
   let acknowledge, ackState = 'pending', ackTimer;
   const receipt = new Promise( resolve => {
     ackTimer = setTimeout( () => { ackState = 'timedout'; resolve( null ); }, LOG_ACK_TIMEOUT );
@@ -47,15 +48,15 @@ const logEvent = async ( logType, logData, bot = null ) => {
     const emitted = bot.events.emit( 'doLog', logType, logData, acknowledge, cnslVrbsty() );
     if ( !emitted ) {
       clearTimeout( ackTimer );
-      return logger.logEvent( cnslVrbsty(), logType, logData );
+      return logger.logEvent( logType, logData, cnslVrbsty() );
     }
   }
   catch ( error ) {
     clearTimeout( ackTimer );
-    if ( ackState !== 'acknowledged' ) { return logger.logEvent( cnslVrbsty(), logType, logData ); }
+    if ( ackState !== 'acknowledged' ) { return logger.logEvent( logType, logData, cnslVrbsty() ); }
   }
   const completion = await receipt;
-  if ( ackState !== 'acknowledged' ) { return logger.logEvent( cnslVrbsty(), logType, logData ); }
+  if ( ackState !== 'acknowledged' ) { return logger.logEvent( logType, logData, cnslVrbsty() ); }
   return await completion;
 };
 const envStats = asBoolean( fs.existsSync( './.env' ) ? fs.statSync( './.env' ).isFile() && fs.statSync( './.env' ).size > 0 : false );

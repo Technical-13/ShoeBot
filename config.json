@@ -178,6 +178,7 @@
     "MediaWiki": [],
     "TwitterX": []
   },
+  "Timezone": "America/New_York",
   "WebDash": {
     "Enabled": false,
     "Endpoints": {
