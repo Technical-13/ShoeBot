@@ -3,6 +3,7 @@ const fs = require( 'node:fs/promises' );
 const path = require( 'path' );
 const util = require( 'node:util' );
 const buildPath = require( '../Utilities/buildPath.js' );
+const modPath = buildPath( modData );
 const zettel = {
   config: buildPath( { ext: 'json', name: 'config' } ),
   dateStrings: buildPath( { ext: 'json', name: 'dateStrings', type: 'jsonObjects' } ),
@@ -10,7 +11,13 @@ const zettel = {
   logger: buildPath( { ext: 'js', name: 'logger', type: 'functions' } )
 };
 const config = require( zettel.config.path );
-const logging = config.Logging || {};
+const logging = config.Logging || {
+  crashPath: '$/logs/Crashes ({Counter})/{Date:Y-m-d@H-i-s}.log',
+  initializationPath: '$/logs/Initializations ({Counter})/{Date:Y-m-d@H-i-s}.log',
+  loggerPath: '$/logs/Runs/{Date:Y-M-j@S}.log',
+  loggerDuration: 86400,
+  loggerMaxRecords: 14
+};
 const dateStrings = require( zettel.dateStrings.path );
 const { months, weekdays } = dateStrings;
 const Err = require( zettel.Err.path );
@@ -22,11 +29,8 @@ const logger = require( zettel.logger.path );
  * @returns { boolean } True if valid and recognized.
  */
 const isValidTimeZone = ( timeZone ) => {
-  if ( typeof timeZone !== 'string' || !timeZone ) { return false; }
-  try {
-    Intl.DateTimeFormat( undefined, { timeZone } );
-    return true;
-  }
+  if ( !timeZone || typeof timeZone !== 'string' ) { return false; }
+  try { Intl.DateTimeFormat( undefined, { timeZone } ); return true; }
   catch ( objError ) { return false; }
 };
 const timezone = isValidTimeZone( config.Timezone ) ? config.Timezone : 'UTC';
@@ -39,7 +43,7 @@ const timezone = isValidTimeZone( config.Timezone ) ? config.Timezone : 'UTC';
 const getDateParts = ( date ) => {
   if ( !( date instanceof Date ) || Number.isNaN( date.getTime() ) ) { throw new TypeError( 'A valid Date object is required.' ); }
   const parts = Intl.DateTimeFormat( 'en-US',
-    { day: '2-digit', fractionalSecondDigits: 3, hour: '2-digit', hourCycle: 'h23', minute: '2-digit',  month: '2-digit', second: '2-digit', timeZone: timezone, year: 'numeric' }
+    { day: '2-digit', fractionalSecondDigits: 3, hour: '2-digit', hourCycle: 'h23', minute: '2-digit', month: '2-digit', second: '2-digit', timeZone: timezone, year: 'numeric' }
   ).formatToParts( date );
   const values = Object.fromEntries( parts.map( part => [ part.type, part.value ] ) );
   const year = Number( values.year );
@@ -50,24 +54,14 @@ const getDateParts = ( date ) => {
   const second = Number( values.second );
   const millisecond = Number( values.fractionalSecond );
   const weekday = new Date( Date.UTC( year, month - 1, day ) ).getUTCDay();
-  return { day, hour, millisecond, minute, month, second, weekday, year };
-};
-
-/** Gets the ISO week number and week-based year for a date.
- *
- * @param { Object } dateParts - The date components returned by getDateParts().
- * @returns { Object } The ISO week number and corresponding year.
- */
-const getISOWeek = ( dateParts ) => {
-  const { day, month, year } = dateParts;
   const weekDate = new Date( Date.UTC( year, month - 1, day ) );
-  const weekday = ( weekDate.getUTCDay() + 6 ) % 7;
-  weekDate.setUTCDate( weekDate.getUTCDate() - weekday + 3 );
+  const weekDay = ( weekDate.getUTCDay() + 6 ) % 7;
+  weekDate.setUTCDate( weekDate.getUTCDate() - weekDay + 3 );
   const weekYear = weekDate.getUTCFullYear();
   const firstThursday = new Date( Date.UTC( weekYear, 0, 4 ) );
   firstThursday.setUTCDate( firstThursday.getUTCDate() - ( ( firstThursday.getUTCDay() + 6 ) % 7 ) + 3 );
   const week = 1 + Math.round( ( weekDate - firstThursday ) / 604800000 );
-  return { week, year: weekYear };
+  return { day, hour, millisecond, minute, month, second, week, weekday, weekYear, year };
 };
 
 /** Formats a Date using PHP/MediaWiki-style date selectors.
@@ -77,9 +71,7 @@ const getISOWeek = ( dateParts ) => {
  * @returns { string } The formatted date.
  */
 const formatDate = ( date, pattern ) => {
-  const parts = getDateParts( date );
-  const { day, hour, millisecond, minute, month, second, weekday, year } = parts;
-  const { week } = getISOWeek( parts );
+  const { day, hour, millisecond, minute, month, second, week, weekday, year } = getDateParts( date );
   const hour12 = hour % 12 || 12;
   const secondsSinceMidnight = hour * 3600 + minute * 60 + second;
   const tokens = {
@@ -108,9 +100,7 @@ const formatDate = ( date, pattern ) => {
     Y: String( year ),
     y: String( year ).slice( -2 ),
   };
-  return pattern.replace( /\\(.)|([YymnFMdjHGisvWNwDlaAghUS])/g, ( match, escaped, token ) => {
-    return escaped || tokens[ token ];
-  } );
+  return pattern.replace( /\\(.)|([YymnFMdjHGisvWNwDlaAghUS])/g, ( match, escaped, token ) => { return escaped || tokens[ token ]; } );
 };
 
 /** Gets the timestamp used to generate a log filename.
@@ -119,14 +109,14 @@ const formatDate = ( date, pattern ) => {
  * Crash and initialization logs use the event timestamp.
  *
  * @param { Date } timestamp - The event timestamp.
- * @param { boolean } rotate - Whether to apply the rotation period.
+ * @param { boolean } useExact - Use the exact timestamp instead of grouping by `Logging.loggerDuration`.
  * @returns { Date } The filename timestamp.
  */
-const getFileDate = ( timestamp, rotate ) => {
+const getFileDate = ( timestamp, useExact = false ) => {
   if ( !( timestamp instanceof Date ) || Number.isNaN( timestamp.getTime() ) ) { throw new TypeError( 'A valid Date object is required.' ); }
-  if ( !rotate ) { return timestamp; }
-  const duration = Number( logging.loggerDuration );
-  if ( !Number.isFinite( duration ) || duration <= 0 ) { throw new Error( 'Logging.loggerDuration must be a positive number.' ); }
+  const duration = ( !logging.loggerDuration || !Number.isFinite( Number( logging.loggerDuration ) ) ? 0 : Number( logging.loggerDuration ) );
+  if ( useExact || duration === 0 ) { return timestamp; }
+  if ( duration < 0 ) { throw new RangeError( 'Logging.loggerDuration must not be a negative number.' ); }
   const durationMS = duration * 1000;
   const periodStart = Math.floor( timestamp.getTime() / durationMS ) * durationMS;
   return new Date( periodStart );
@@ -141,17 +131,32 @@ const getFileDate = ( timestamp, rotate ) => {
  * @returns { string } The formatted counter value.
  */
 const formatCounter = ( pattern = '', index = 0 ) => {
-  if ( !Number.isInteger( index ) || index < 0 ) { throw new RangeError( 'Counter index must be a non-negative integer.' ); }
+  if ( !Number.isInteger( index ) ) { throw new RangeError( 'Counter index must be a non-negative integer.' ); }
+  if ( index < 0 ) {
+    logger.logEvent( 'log:warn', { cSpecifiers: [ modPath.path, { pattern, index } ], message: 'Received a negative index integer in `%s:formatCounter( pattern, index )`: %o' } );
+    index = 0;
+  }
   const values = pattern.split( ':' );
-  if ( values.length > 2 ) { throw new Error( 'Invalid counter format.' ); }
-  let start = values[ 0 ] === '' ? 0 : Number( values[ 0 ] );
-  let step = values.length === 1 || values[ 1 ] === '' ? 1 : Number( values[ 1 ] );
-  if ( !Number.isFinite( start ) || !Number.isFinite( step ) ) { throw new Error( 'Counter start and step must be valid numbers.' ); }
-  const negAbs = ' counter standardized to an absolute value.';
-  if ( start < 0 ) { logger.logEvent( 'log:caution', 'Negative start' + negAbs, 1 ); start = Math.abs( start ); }
-  if ( step < 0 ) { logger.logEvent( 'log:caution', 'Negative step' + negAbs, 1 ); step = Math.abs( step ); }
-  if ( step === 0 ) { logger.logEvent( 'log:caution', 'Zero counter step standardized to 1.', 1 ); step = 1; }
-  return String( start + index * step );
+  const validFormat = {
+    invalid: '`{Counter:' + pattern + '}` is invalid.',
+    negAbs: ' counter standardized to its absolute value.',
+    valid: [
+    '`{Counter}` only accepts the following two values:',
+    '`START_VALUE`: An integer\'s absolute value.',
+    '`STEP_VALUE`: An integer\'s absolute value.'
+    ]
+  };
+  const invalidFormat = validFormat.invalid + ' ' + validFormat.valid.join( '\n\t' );
+  if ( values.length > 2 ) { throw new RangeError( invalidFormat ); }
+  const isStartValid = !values[ 0 ] || ( typeof values[ 0 ] === 'string' && Number.isInteger( Number( values[ 0 ] ) ) );
+  const isStepValid = !values[ 1 ] || ( typeof values[ 1 ] === 'string' && Number.isInteger( Number( values[ 1 ] ) ) );
+  if ( !isStartValid || !isStepValid ) { throw new TypeError( invalidFormat ); }
+  let start = !values[ 0 ] ? 0 : Number( values[ 0 ] );
+  let step = !values[ 1 ] ? 1 : Number( values[ 1 ] );
+  if ( start < 0 ) { logger.logEvent( 'log:caution', { message: 'Negative start' + validFormat.negAbs } ); start = Math.abs( start ); }
+  if ( step < 0 ) { logger.logEvent( 'log:caution', { message: 'Negative step' + validFormat.negAbs } ); step = Math.abs( step ); }
+  if ( step === 0 ) { logger.logEvent( 'log:caution', { cSpecifiers: [ 1, 0 ], message: 'Counter step standardized to %d as you are not counting if step is %d.' } ); step = 1; }
+  return String( start + ( index * step ) );
 };
 
 /*const getRunValues = ( … ) => { …TBD… };*/
@@ -165,21 +170,35 @@ const formatCounter = ( pattern = '', index = 0 ) => {
  */
 const buildLogPath = ( pattern, timestamp, counterIndex = 0 ) => {
   if ( typeof pattern !== 'string' ) {
-    throw new Err( 'Log paths must be strings beginning with "$' + path.sep + '".', { args: { pattern, timestamp, counterIndex }, module: buildPath( modData ) } );
+    throw new Err( 'Log paths must be strings beginning with "$' + path.sep + '".', { args: { pattern, timestamp, counterIndex }, module: modPath } );
   }
   let relativePath = pattern.replace( /\\/g, '/' );
-  if ( !relativePath.startsWith( '$/' ) ) { logger.logEvent( 'log:caution', 'Log path does not begin with "$' + path.sep + '".  Assuming path starts from root directory.' ); }
-  else if ( relativePath.startsWith( '$/' ) ) { relativePath = relativePath.slice( 2 ); }
-  relativePath = relativePath.replace( /\{Date:([^}]+)\}/g, ( match, format ) => { return formatDate( timestamp, format ); } );
+  if ( !relativePath.startsWith( '$/' ) ) {
+    logger.logEvent( 'log:caution', { cSpecifiers: [ path.sep ], message: 'Log path does not begin with "$%s".  Assuming path starts from root directory.' } );
+    if ( relativePath.startsWith( '/' ) ) { relativePath = relativePath.slice( 1 ); }
+  }
+  else { relativePath = relativePath.slice( 2 ); }
   relativePath = relativePath.replace( /\{Counter(?::([^}]*))?\}/g, ( match, format = '' ) => { return formatCounter( format, counterIndex ); } );
+  relativePath = relativePath.replace( /\{Date:([^}]+)\}/g, ( match, format ) => { return formatDate( timestamp, format ); } );
+//  relativePath = relativePath.replace( /\{Run:([^}]+)\}/g, ( match, format ) => { return getRunValues( format ); } );
   const segments = relativePath.split( '/' );
   const filename = segments.pop();
-  if ( !filename ) { throw new Err( 'Log path must include a filename.', { args: { pattern, timestamp, counterIndex }, module: buildPath( modData ) } ); }
+  if ( !filename || filename === '.' || filename === '..' ) {
+    throw new Err( 'Log path must include a filename.', { args: { pattern, timestamp, counterIndex }, module: modPath } );
+  }
   const extensionIndex = filename.lastIndexOf( '.' );
   const name = extensionIndex > 0 ? filename.slice( 0, extensionIndex ) : filename;
   const ext = extensionIndex > 0 ? filename.slice( extensionIndex + 1 ) : '';
   const pathData = { ext, name };
-  if ( segments[ 0 ] === 'logs' ) { pathData.type = segments.shift(); }
-  if ( segments.length ) { pathData.groups = segments; }
+  const groups = segments.filter( ( segment, i ) => {
+    if ( !segment || segment === '.' ) { return false; }
+    if ( segment === '..' ) {
+      logger.logEvent( 'log:caution', { cSpecifiers: [ i ], message: 'Log paths must be absolute and can not contain invalid `..` segments. Discarding invalid segment %d.' } );
+      return false;
+    }
+    return true;
+  } );
+  if ( groups.length === 1 ) { pathData.group = groups[ 0 ]; }
+  else if ( groups.length > 1 ) { pathData.groups = groups; }
   return buildPath( pathData ).path;
 };
