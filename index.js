@@ -22,9 +22,9 @@ process.startedAt = new Date();
 const modData = { ext: 'js', name: 'index' };
 require( 'dotenv' ).config();
 const ansi = require( './functions/ansi.js' );
-const fs = require( 'fs' );
+const fs = require( 'fs' );// Should be replaced below where with fileManager
 const utils = require( './functions/utils.js' );
-const { asBoolean, buildPath, getSecrets, isPlainObject } = utils;
+const { asBoolean, buildPath, fm, getSecrets, isPlainObject } = utils;
 const config = require( buildPath( { ext: 'json', name: 'config' } ).path );
 const cnslVrbsty = ( def ) => config.Verbosity ?? def ?? 5;
 const Err = require( buildPath( { ext: 'js', name: 'Err', type: 'functions' } ).path );

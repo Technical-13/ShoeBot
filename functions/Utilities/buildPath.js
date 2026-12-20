@@ -50,46 +50,46 @@ const ansi = require( '../ansi.js' );
 module.exports = ( objPath = {} ) => {
   if ( typeof objPath === 'string' ) {
     const knownPathPrefixes = {
-      'functions/i18n/': { group: 'i18n', type: 'functions' },
-      'functions/loggers/': { group: 'loggers', type: 'functions' },
-      'functions/Utilities/': { group: 'Utilities', type: 'functions' },
+      'functions/i18n/': { groups: [ 'i18n' ], type: 'functions' },
+      'functions/loggers/': { groups: [ 'loggers' ], type: 'functions' },
+      'functions/Utilities/': { groups: [ 'Utilities' ], type: 'functions' },
       'functions/': { type: 'functions' },
       'i18n/': { type: 'i18n' },
       'jsonObjects/': { type: 'jsonObjects' },
-      'mongodb/methods/platforms': { group: 'platforms', platform: 'methods', type: 'mongodb' },
-      'mongodb/methods/': { platform: 'methods', type: 'mongdb' },
-      'mongodb/models/Bot/Plaforms': { groups: [ 'Bot', 'Platforms' ], platform: 'models', type: 'mongodb' },
-      'mongodb/models/Bot': { group: 'Bot', platform: 'models', type: 'mongodb' },
+      'mongodb/methods/platforms': { groups: [ 'platforms' ], platform: 'methods', type: 'mongodb' },
+      'mongodb/methods/': { platform: 'methods', type: 'mongodb' },
+      'mongodb/models/Bot/Platforms': { groups: [ 'Bot', 'Platforms' ], platform: 'models', type: 'mongodb' },
+      'mongodb/models/Bot': { groups: [ 'Bot' ], platform: 'models', type: 'mongodb' },
       'mongodb/models/': { platform: 'models', type: 'mongodb' },
       'mongodb/types/': { platform: 'types', type: 'mongodb' },
-      'mongodb/': { type: 'mongdb' },
+      'mongodb/': { type: 'mongodb' },
       'platforms/': { type: 'platforms' },
       'webDashboard/': { type: 'webDashboard' }
     };
-    const processPath = objPath.replace( /\\/g, '/' );
+    let processPath = objPath.replace( /\\/g, '/' );
     if ( processPath.startsWith( '$/' ) ) { processPath = processPath.slice( 2 ); }
     if ( processPath.startsWith( '/' ) ) { processPath = processPath.slice( 1 ); }
-    let probablePath = { calculated: true };
+    let probablePath = { firstRun: true };
     const dissectString = ( strVal ) => {
       const strGroups = strVal.split( '/' );
       const strFile = strGroups.pop();
-      const boolNEHF = Number( filename && filename !== '.' && filename !== '..' ? strFile.startsWith( '.' ) : false );
+      const boolNEHF = Number( strFile && strFile !== '.' && strFile !== '..' ? strFile.startsWith( '.' ) : false );
       const arrFile = strFile.split( '.' );
       const strExt = arrFile.length + boolNEHF >= 2 ? arrFile.pop() : null;
       const strName = arrFile.length + boolNEHF === 1 ? null : ( boolNEHF ? '.' : '' ) + arrFile.join( '.' );
       return { strExt, strGroups, strName };
     };
-    Object.keys().forEach( prefix => {
-      if ( !processPath.startsWith( prefix ) && probablePath.calculated ) {
+    Object.keys( knownPathPrefixes ).forEach( prefix => {
+      if ( !processPath.startsWith( prefix ) && probablePath.firstRun ) {
         const { strExt, strGroups, strName } = dissectString( processPath );
-        probablePath = { calculated: true, ext: strExt, groups: strGroups, name: strName, path: processPath };
+        probablePath = { calculated: true, ext: strExt, group: strGroups, name: strName, path: processPath };
       }
       else if ( probablePath.calculated ) {
         const baseObj = knownPathPrefixes[ prefix ];
-        const regexReplace = new RegExp( '$' + prefix );
+        const regexReplace = new RegExp( '^' + prefix );
         processPath = processPath.replace( regexReplace, '' );
         const { strExt, strGroups, strName } = dissectString( processPath );
-        probablePath = { ...baseObj, ext: strExt, groups: [ ...baseObj.groups, ...strGroups ], name: strName, path: processPath };
+        probablePath = { ...baseObj, ext: strExt, group: [ ...baseObj.groups, ...strGroups ], name: strName, path: processPath };
       }
     } );
     if ( probablePath.calculated ) {
@@ -98,7 +98,7 @@ module.exports = ( objPath = {} ) => {
     }
     objPath = probablePath;
   }
-  const { ext, group, groups, isNamelessExtHiddenFilename, name, platform, type } = processPath;
+  const { ext, group, groups, isNamelessExtHiddenFilename, name, platform, type } = objPath;
   const pathBuilder = [];
   if ( typeof type === 'string' ) { pathBuilder.push( type ); }
   if ( typeof platform === 'string' ) { pathBuilder.push( platform ); }

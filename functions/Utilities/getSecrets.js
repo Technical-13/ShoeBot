@@ -1,6 +1,6 @@
 const modData = { ext: 'js', group: 'Utilities', name: 'getSecrets', type: 'functions' };
 const ansi = require( '../ansi.js' );
-const buildPath = require( './Utilities/buildPath.js' );
+const buildPath = require( './buildPath.js' );
 const { isPlainObject } = require( buildPath( { ext: 'js', name: 'dataStructures', type: 'functions' } ).path );
 
 /**

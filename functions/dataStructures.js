@@ -49,56 +49,56 @@ const getMongoType = val => {
  * @param { * } val - The value to inspect.
  * @returns { boolean } Whether the value is a Mongoose array.
  */
-isMongoArray = val => val instanceof m.Types.Array;
+isMongoArray = val => { return val instanceof m.Types.Array; }
 
 /** Checks whether a value is a Mongoose document.
  *
  * @param { * } val - The value to inspect.
  * @returns { boolean } Whether the value is a Mongoose document.
  */
-isMongoDoc = val => val instanceof m.Document;
+isMongoDoc = val => { return val instanceof m.Document; }
 
 /** Checks whether a value is a Mongoose document array.
  *
  * @param { * } val - The value to inspect.
  * @returns { boolean } Whether the value is a Mongoose document array.
  */
-isMongoDocArr = val => val instanceof m.Types.DocumentArray;
+isMongoDocArr = val => { return val instanceof m.Types.DocumentArray; }
 
 /** Checks whether a value is a Mongoose map.
  *
  * @param { * } val - The value to inspect.
  * @returns { boolean } Whether the value is a Mongoose map.
  */
-isMongoMap = val => val instanceof m.Types.Map;
+isMongoMap = val => { return val instanceof m.Types.Map; }
 
 /** Checks whether a value is a Mongoose model constructor.
  *
  * @param { * } val - The value to inspect.
  * @returns { boolean } Whether the value is a Mongoose model constructor.
  */
-isMongoModel = val => typeof val === 'function' && ( val === m.Model || val.prototype instanceof m.Model );
+isMongoModel = val => { return typeof val === 'function' && ( val === m.Model || val.prototype instanceof m.Model ); }
 
 /** Checks whether a value is a Mongoose ObjectId.
  *
  * @param { * } val - The value to inspect.
  * @returns { boolean } Whether the value is a Mongoose ObjectId.
  */
-isMongoObjectId = val => val instanceof m.Types.ObjectId;
+isMongoObjectId = val => { return val instanceof m.Types.ObjectId; }
 
 /** Checks whether a value is a Mongoose schema.
  *
  * @param { * } val - The value to inspect.
  * @returns { boolean } Whether the value is a Mongoose schema.
  */
-isMongoSchema = val => val instanceof m.Schema;
+isMongoSchema = val => { return val instanceof m.Schema; }
 
 /** Checks whether a value is a Mongoose subdocument.
  *
  * @param { * } val - The value to inspect.
  * @returns { boolean } Whether the value is a Mongoose subdocument.
  */
-isMongoSubDoc = val => val instanceof m.Types.Subdocument;
+isMongoSubDoc = val => { return val instanceof m.Types.Subdocument; }
 
 /** Checks whether a value is a Mongoose schema type or constructor.
  *

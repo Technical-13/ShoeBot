@@ -20,7 +20,7 @@ const modData = { ext: 'js', group: 'Utilities', name: 'fileManager', type: 'fun
  * @property { Function } writeFile - Writes data to a file.
  */
 const fs = require( 'node:fs' );
-const buildPath = require( './Utilities/buildPath.js' );
+const buildPath = require( './buildPath.js' );
 const modPath = buildPath( modData ).path;
 const { isPlainObject } = require( buildPath( { ext: 'js', name: 'dataStructures', type: 'functions' } ).path );
 
@@ -80,7 +80,7 @@ const hasAccess = ( targetPath, access ) => {
  * @param { Object | string } targetPath - The path to inspect.
  * @returns { {
  *   createdAt: Date | null,
- *   ext: string,
+ *   ext: string | null,
  *   filename: string | null,
  *   isDirectory: boolean,
  *   isEmpty: boolean | null,

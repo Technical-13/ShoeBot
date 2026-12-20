@@ -4,7 +4,8 @@ const bot = require( process.cwd() );
 const { ansi, buildPath, Err, fs, mongo, utils, z } = bot;
 const modPath = ansi.path( buildPath( modData ).path );
 const { isDoc } = mongo;
-const { asBoolean, getJSON, isPlainObject } = utils;
+const { asBoolean, fm, isPlainObject } = utils;
+const { getJSON } = fm;
 const contactPath = z.contacts.path;
 
 /** Recursively filters data using a field whitelist.
