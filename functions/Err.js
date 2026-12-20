@@ -1,6 +1,6 @@
-const utils = require( './utils.js' );
-const { buildPath, isPlainObject } = utils;
-const modData = buildPath( { ext: 'js', name: 'Err', type: 'functions' } );
+const modData = { ext: 'js', name: 'Err', type: 'functions' };
+const { buildPath, isPlainObject } = require( './utils.js' );
+const modPath = buildPath( modData ).path;
 
 /** Determines whether a value is an accepted metadata container.
  *
@@ -61,7 +61,7 @@ class Err extends Error {
  * @throws { Error } If neither a "message" nor "data" metadata is provided.
  */
   constructor( message, data = {} ) {
-    if ( arguments.length === 0 ) { throw new Error( 'ERROR! "' + modData.path + '" requires a message {string} or metadata {Object}.' ); }
+    if ( arguments.length === 0 ) { throw new Error( 'ERROR! "' + modPath + '" requires a message {string} or metadata {Object}.' ); }
     if ( arguments.length === 1 && isMetadata( message ) ) {
       data = message;
       message = 'undefined';

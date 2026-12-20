@@ -21,6 +21,7 @@ const modData = { ext: 'js', group: 'Utilities', name: 'fileManager', type: 'fun
  */
 const fs = require( 'node:fs' );
 const buildPath = require( './buildPath.js' );
+const Err = require( buildPath( { ext: 'js', name: 'Err', type: 'functions' } ).path );
 const modPath = buildPath( modData ).path;
 const { isPlainObject } = require( buildPath( { ext: 'js', name: 'dataStructures', type: 'functions' } ).path );
 
@@ -144,16 +145,13 @@ const getInfo = targetPath => {
 /** Reads and parses a JSON file.
  *
  * @param { Object | string } targetPath - The JSON file path to read.
- * @param { * } [ fallback = {} ] - The value to return if reading or parsing fails.
+ * @param { Object } [ options.encoding = 'utf8' ] - JSON read file options.
  * @returns { * } The parsed JSON value or fallback value.
  */
-const getJSON = ( targetPath, fallback = {} ) => {
+const getJSON = ( targetPath, options = { encoding: 'utf8' } ) => {
   targetPath = standardizePath( targetPath );
-  try { return JSON.parse( readFile( targetPath.path ) ); }
-  catch ( err ) {
-    console.error( '[%s:getJSON] Failed to read or parse %s:\n\t%o', modData.name, targetPath.path, err );
-    return fallback;
-  }
+  try { return JSON.parse( readFile( targetPath.path, options ) ); }
+  catch ( err ) { throw new Err( 'Failed to read or parse JSON file.', { arguments: { targetPath, options }, botErr: err, inFunction: 'getJSON()', module: modData } ); }
 };
 
 /** Checks whether a directory exists.
@@ -187,15 +185,16 @@ const isFileEmpty = targetPath => { const info = getInfo( targetPath ); return i
 /** Reads a file.
  *
  * @param { Object | string } targetPath - The file path to read.
- * @param { Object | string } [ options = 'utf8' ] - The read options or encoding.
+ * @param { Object | string } [ options ] - The read options or encoding.
  * @returns { Buffer | string } The file contents.
  */
 const readFile = ( targetPath, options ) => fs.readFileSync( standardizePath( targetPath ).path, options );
 
-/** Removes a directory and its contents.
+/** Removes a directory and optionally its contents.
  *
  * @param { Object | string } targetPath - The directory path to remove.
  * @param { Object } [ options ] - Removal options.
+ *   Set `{ recursive: true }` to remove the directory and contents, if any exist.
  * @returns { void }
  */
 const removeDirectory = ( targetPath, options = {} ) => fs.rmSync( standardizePath( targetPath ).path, { recursive: false, ...options } );
@@ -224,7 +223,7 @@ const removeFile = ( targetPath, options ) => fs.rmSync( standardizePath( target
  *
  * @param { Object | string } targetPath - The file path to write.
  * @param { string | Buffer | TypedArray | DataView } data - The data to write.
- * @param { Object | string } [ options = 'utf8' ] - The write options or encoding.
+ * @param { Object | string } [ options ] - The write options or encoding.
  * @returns { void }
  */
 const writeFile = ( targetPath, data, options ) => fs.writeFileSync( standardizePath( targetPath ).path, data, options );
