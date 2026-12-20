@@ -1,10 +1,6 @@
 const modData = { ext: 'js', group: 'Utilities', name: 'duration', type: 'functions' };
 const buildPath = require( './buildPath.js' );
-const isPlainObject = value => {
-  if ( value === null || typeof value !== 'object' ) { return false; }
-  const proto = Object.getPrototypeOf( value );
-  return proto === Object.prototype || proto === null;
-};
+const { isPlainObject } = require( buildPath( { ext: 'js', name: 'dataStructures', type: 'functions' } ).path );
 const modPath = buildPath( modData );
 const defaultUnits = { getXs: false, getYrs: false, getMos: false, getWks: false, getDays: true, getHrs: true, getMins: true, getSecs: false, getMs: false };
 

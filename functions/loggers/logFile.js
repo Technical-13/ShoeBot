@@ -13,7 +13,7 @@ const zettel = {
   paket: buildPath( { ext: 'json', name: 'package' } )
 };
 const config = require( zettel.config.path );
-const { Cycles, Logging, Timezone } = config;
+const { Logging, Timezone } = config;
 const logging = Logging || {
   crashPath: '$/logs/Crashes ({Counter})/{Date:Y-m-d@H-i-s}.log',
   initializationPath: '$/logs/Initializations ({Counter})/{Date:Y-m-d@H-i-s}.log',
@@ -194,7 +194,7 @@ const getRunValues = ( pattern = '' ) => {
   const values = pattern.toLowerCase().split( ':' ).filter( v => !!v );
   if ( !values.length || values.length > 2 ) { throw new RangeError( invalidFormat ); }
   switch ( values[ 0 ] ) {
-    case 'cycles' : return String( Cycles ); break;
+    case 'cycles' : return String( config.Cycles ); break;
     case 'pid' :
       if ( values.length === 1 ) { return String( process.pid ); }
       else { throw new SyntaxError( invalidFormat ); }
@@ -261,3 +261,5 @@ const buildLogPath = ( pattern, timestamp, counterIndex = 0 ) => {
   else if ( groups.length > 1 ) { pathData.groups = groups; }
   return buildPath( pathData ).path;
 };
+
+/**/

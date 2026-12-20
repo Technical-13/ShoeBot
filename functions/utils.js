@@ -2,10 +2,7 @@ const modData = { ext: 'js', name: 'utils', type: 'functions' };
 const ansi = require( './ansi.js' );
 const buildPath = require( './Utilities/buildPath.js' );
 
-/**
- * Loads ShoeBot's shared utility modules.
- *
- * Returns a collection of utility modules as a single object.
+/** Loads ShoeBot's shared utility modules and return as collection in a single object.
  *
  * The internationalization and parser modules are themselves loaders, allowing their platform-specific utilities to be grouped together.
  *
@@ -23,21 +20,16 @@ module.exports = () => {
   const basePath = { ...modData, group: 'Utilities' };
   const modPaths = {
     buildPath: buildPath( { ...basePath, name: 'buildPath' } ).path,
+    dataStructures: buildPath( { ...modData, name: 'dataStructures' } ).path,
     duration: buildPath( { ...basePath, name: 'duration' } ).path,
     getSecrets: buildPath( { ...basePath, name: 'getSecrets' } ).path,
     i18n: buildPath( { ...basePath, name: 'getInternationalizations' } ).path,
     parser: buildPath( { ...basePath, name: 'parser' } ).path,
-    utils: buildPath( modData ).path,
+    utils: buildPath( modData ).path
   };
+  const { asBoolean, isPlainObject } = require( modPaths.dataStructures );
   return {
-    asBoolean: value => {
-      if ( typeof value === 'boolean' ) { return value; }
-      if ( value === 0 || value === 1 ) { return !!value; }
-      if ( typeof value === 'string' ) { value = value.trim().toLowerCase(); }
-      if ( value === 'true' ) { return true; }
-      if ( value === 'false' ) { return false; }
-      return false;
-    },
+    asBoolean: asBoolean,
     buildPath: buildPath,
     duration: require( modPaths.duration ),
     getJSON: value => {
@@ -51,11 +43,7 @@ module.exports = () => {
     },
     getSecrets: require( modPaths.getSecrets ),
     i18n: require( modPaths.i18n )(),
-    isPlainObject: value => {
-      if ( value === null || typeof value !== 'object' ) { return false; }
-      const proto = Object.getPrototypeOf( value );
-      return proto === Object.prototype || proto === null;
-    },
+    isPlainObject: isPlainObject,
     parser: require( modPaths.parser ),
   };
 }

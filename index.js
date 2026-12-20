@@ -131,7 +131,7 @@ require( z.initDB.path )()
   if ( WebDash.Enabled ) { require( z.webDash.path )(); }//*/
 } ).then( () => {// Increment bot restarts counter
   config.Cycles++;
-  fs.writeFileSync( z.config.path, JSON.stringify( config ) );//should add a .then to note success and .catch for errors
+  fs.writeFileSync( z.config.path, JSON.stringify( config, null, 2 ) );//should add a .then to note success and .catch for errors
 /*} ).then( async () => {// Initialize Discord personas
   const discordPersona = [];
   if ( Array.isArray( config.Platforms?.Discord ) ) { config.Platforms.Discord.forEach( d => { d.idn = idn; discordPersona.push( d ); } ); }
