@@ -13,7 +13,7 @@ const zettel = {
   paket: buildPath( { ext: 'json', name: 'package' } )
 };
 const config = require( zettel.config.path );
-const { Logging, Timezone } = config;
+const { Cycles, Logging, Timezone } = config;
 const logging = Logging || {
   crashPath: '$/logs/Crashes ({Counter})/{Date:Y-m-d@H-i-s}.log',
   initializationPath: '$/logs/Initializations ({Counter})/{Date:Y-m-d@H-i-s}.log',
@@ -178,7 +178,7 @@ const getRunValues = ( pattern = '' ) => {
     invalid: '`{Run' + ( pattern ? ':' + pattern : '' ) + '}` is invalid.',
     valid: [
       '`{Run}` requires at least one of the following options:',
-//      '`{Run:cycles}`: Number of times the bot instance has been restarted.',
+      '`{Run:cycles}`: Number of times the bot instance has been successfully reinitialized.',
       '`{Run:pid}`: Node.js process ID.',
       '`{Run:uptime}`: Compact process uptime, eg `2w3d9h17m24s`.',
       '\t`{Run:uptime:s}`: Total elapsed uptime in seconds, eg `1502244`.',
@@ -194,13 +194,13 @@ const getRunValues = ( pattern = '' ) => {
   const values = pattern.toLowerCase().split( ':' ).filter( v => !!v );
   if ( !values.length || values.length > 2 ) { throw new RangeError( invalidFormat ); }
   switch ( values[ 0 ] ) {
-//    case 'cycles' : /* TBD */; break;
+    case 'cycles' : return String( Cycles ); break;
     case 'pid' :
       if ( values.length === 1 ) { return String( process.pid ); }
       else { throw new SyntaxError( invalidFormat ); }
       break;
     case 'uptime' :
-      const totalMilliseconds = ( new Date() ).getTime() - /* ( startedAt from index.js ).getTime() */0;//temp 0 to prevent a crash
+      const totalMilliseconds = Date.now() - process.startedAt.getTime();
       if ( values[ 1 ] === 's' ) { return String( Math.floor( totalMilliseconds / 1000 ) ); }
       else if ( values.length === 1 ) { return getDurationString( totalMilliseconds, { getMos: true, getWks: true, getSecs: true }, 'short' ); }
       else { throw new SyntaxError( invalidFormat ); }
@@ -239,7 +239,7 @@ const buildLogPath = ( pattern, timestamp, counterIndex = 0 ) => {
   else { relativePath = relativePath.slice( 2 ); }
   relativePath = relativePath.replace( /\{Counter(?::([^}]*))?\}/g, ( match, format = '' ) => { return formatCounter( format, counterIndex ); } );
   relativePath = relativePath.replace( /\{Date(?::([^}]+))?\}/g, ( match, format ) => { return formatDate( timestamp, format ); } );
-//  relativePath = relativePath.replace( /\{Run(?::([^}]+))?\}/g, ( match, format ) => { return getRunValues( format ); } );
+  relativePath = relativePath.replace( /\{Run(?::([^}]+))?\}/g, ( match, format ) => { return getRunValues( format ); } );
   const segments = relativePath.split( '/' );
   const filename = segments.pop();
   if ( !filename || filename === '.' || filename === '..' ) {

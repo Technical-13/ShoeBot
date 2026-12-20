@@ -18,7 +18,7 @@
  * @requires dotenv
  * @requires chalk
  */
-const startedAt = new Date();
+process.startedAt = new Date();
 const modData = { ext: 'js', name: 'index' };
 require( 'dotenv' ).config();
 const ansi = require( './functions/ansi.js' );
@@ -66,6 +66,7 @@ const oldEnvStats = fs.existsSync( './.env' ) ? fs.statSync( './.env' ) : null;/
 if ( !oldEnvStats?.isFile() || oldEnvStats.size < 1 ) { throw new Err( 'Start aborted.', { cause: 'Missing or empty «root»/.env file.' } ); }// DELETE AFTER TRANSITION TO LOGGER
 else { const yayMsg = ansi.success( 'Found non-empty «root»/.env file.' ); console.log( yayMsg ); console.warn( yayMsg ); }// DELETE AFTER TRANSITION TO LOGGER
 const zettel = {
+  config: buildPath( { ext: 'json', name: 'config' } ),
   contacts: buildPath( { ext: 'json', name: 'contacts', type: 'jsonObjects' } ),
   db: buildPath( { type: 'mongodb' } ),
 //  discord: buildPath( { ext: 'js', name: 'clientDiscord', type: 'functions' } ),
@@ -117,25 +118,37 @@ const getDatabaseVersions = ( group ) => {
 }
 getDatabaseVersions( config.dbData.ver );
 
-// const dClient = require( z.discord.path );
-// const iDiscoBots = [ config.idn ];
-// const { Personas } = config;
-// Personas.forEach( ego => { if ( ego.enabled ) { iDiscoBots.push( ego.idn ); } } );
+const { idn, Personas } = config;
+const activePersonas = [];
+Personas.forEach( ego => { if ( ego.Enabled ) { activePersonas.push( ego.idn ); } } );
 
-require( z.initDB.path )().then( async () => {
+require( z.initDB.path )()
+.then( () => {
   console.log( ansi.success( 'Database initialization sequence completed successfully.' ) );
-  console.warn( ansi.success( 'Database initialization sequence completed successfully.' ) );
+  console.warn( ansi.success( 'Database initialization sequence completed successfully.' ) );//
 
-/*  const discord = {};
-  for ( const sEgo of iDiscoBots ) {
-    const persona = Personas.find( p => p.idn === sEgo );
-    discord[ sEgo ] = await dClient( persona );
-    if ( !discord[ sEgo ] ) {
-      console.log( '%s %s', ansi.error( 'Failed to initialize Discord client:' ), ansi.persona( persona.botName ) );
+  const { WebDash } = config;
+  if WebDash.Enabled { require( z.webDash.path )(); }
+} ).then( () => {// Increment bot restarts counter
+  config.Cycles++;  const configString = ;
+  fs.writeFileSync( z.config.path, JSON.stringify( config ) );//should add a .then to note success and .catch for errors
+/*} ).then( async () => {// Initialize Discord personas
+  const discordPersona = [];
+  if ( Array.isArray( config.Platforms?.Discord ) ) { config.Platforms.Discord.forEach( d => { d.idn = idn; discordPersona.push( d ); } ); }
+  activePersonas.forEach( ego => {
+    const thisPersona = Personas.find( p => p.idn === ego );
+    const arrDiscords = ( Array.isArray( thisPersona.Platforms?.Discord ) ? thisPersona.Platforms.Discord : [] );
+    arrDiscords.forEach( d => { d.idn = ego; discordPersona.push( d ); } );
+  } );
+  if ( discordPersona ) {
+    const dClient = require( z.discord.path );
+    const discord = {};
+    discordPersona.forEach( async persona => {
+      discord[ sEgo ] = await dClient( persona );
+      if ( !discord[ sEgo ] ) {
+        console.log( '%s %s', ansi.error( 'Failed to initialize Discord client:' ), ansi.persona( persona.botName ) );
+      }
     }
-  }
-  bot.discord = discord;//*/
-
-//  require( z.webDash.path )();
-} )
-.catch( errDB => { throw new Err( 'Start aborted.', errDB ); } );
+    bot.discord = discord;
+  }//*/
+} ).catch( errDB => { throw new Err( 'Start aborted.', errDB ); } );
