@@ -1,17 +1,20 @@
 const modData = { ext: 'js', group: 'loggers', name: 'logFile', type: 'functions' };
-const fs = require( 'node:fs/promises' );
+//const fs = require( 'node:fs/promises' );
 const path = require( 'path' );
-const util = require( 'node:util' );
+//const util = require( 'node:util' );
 const buildPath = require( '../Utilities/buildPath.js' );
 const modPath = buildPath( modData );
 const zettel = {
   config: buildPath( { ext: 'json', name: 'config' } ),
   dateStrings: buildPath( { ext: 'json', name: 'dateStrings', type: 'jsonObjects' } ),
+  duration: buildPath( { ext: 'js', group: 'Utilities', name: 'duration', type: 'functions' } ),
   Err: buildPath( { ext: 'js', name: 'Err', type: 'functions' } ),
-  logger: buildPath( { ext: 'js', name: 'logger', type: 'functions' } )
+  logger: buildPath( { ext: 'js', name: 'logger', type: 'functions' } ),
+  paket: buildPath( { ext: 'json', name: 'package' } )
 };
 const config = require( zettel.config.path );
-const logging = config.Logging || {
+const { Logging, Timezone } = config;
+const logging = Logging || {
   crashPath: '$/logs/Crashes ({Counter})/{Date:Y-m-d@H-i-s}.log',
   initializationPath: '$/logs/Initializations ({Counter})/{Date:Y-m-d@H-i-s}.log',
   loggerPath: '$/logs/Runs/{Date:Y-M-j@S}.log',
@@ -19,9 +22,11 @@ const logging = config.Logging || {
   loggerMaxRecords: 14
 };
 const dateStrings = require( zettel.dateStrings.path );
+const getDurationString = require( zettel.duration.path );
 const { months, weekdays } = dateStrings;
 const Err = require( zettel.Err.path );
 const logger = require( zettel.logger.path );
+const paket = require( zettel.paket.path );
 
 /** Validates an IANA time zone identifier.
  *
@@ -33,7 +38,7 @@ const isValidTimeZone = ( timeZone ) => {
   try { Intl.DateTimeFormat( undefined, { timeZone } ); return true; }
   catch ( objError ) { return false; }
 };
-const timezone = isValidTimeZone( config.Timezone ) ? config.Timezone : 'UTC';
+const timezone = isValidTimeZone( Timezone ) ? Timezone : 'UTC';
 
 /** Extracts date and time components using the configured timezone.
  *
@@ -114,10 +119,10 @@ const formatDate = ( date, pattern ) => {
  */
 const getFileDate = ( timestamp, useExact = false ) => {
   if ( !( timestamp instanceof Date ) || Number.isNaN( timestamp.getTime() ) ) { throw new TypeError( 'A valid Date object is required.' ); }
-  const duration = ( !logging.loggerDuration || !Number.isFinite( Number( logging.loggerDuration ) ) ? 0 : Number( logging.loggerDuration ) );
-  if ( useExact || duration === 0 ) { return timestamp; }
-  if ( duration < 0 ) { throw new RangeError( 'Logging.loggerDuration must not be a negative number.' ); }
-  const durationMS = duration * 1000;
+  const logDuration = ( !logging.loggerDuration || !Number.isFinite( Number( logging.loggerDuration ) ) ? 0 : Number( logging.loggerDuration ) );
+  if ( useExact || logDuration === 0 ) { return timestamp; }
+  if ( logDuration < 0 ) { throw new RangeError( 'Logging.loggerDuration must not be a negative number.' ); }
+  const durationMS = logDuration * 1000;
   const periodStart = Math.floor( timestamp.getTime() / durationMS ) * durationMS;
   return new Date( periodStart );
 };
@@ -132,21 +137,22 @@ const getFileDate = ( timestamp, useExact = false ) => {
  */
 const formatCounter = ( pattern = '', index = 0 ) => {
   if ( !Number.isInteger( index ) ) { throw new RangeError( 'Counter index must be a non-negative integer.' ); }
+  const validFormat = {
+    invalid: '`{Counter' + ( pattern ? ':' + pattern : '' ) + '}` is invalid.',
+    negAbs: ' counter standardized to its absolute value.',
+    valid: [
+      '`{Counter}` only accepts the following two options - in order the order of `{Counter:START_VALUE:STEP_VALUE}`:',
+      '`START_VALUE`: An integer\'s absolute value. (default: 0)',
+      '`STEP_VALUE`: An integer\'s absolute value. (default: 1)'
+    ]
+  };
+  const invalidFormat = validFormat.invalid + ' ' + validFormat.valid.join( '\n\t' );
+  if ( typeof pattern !== 'string' ) { throw new TypeError( invalidFormat ); }
   if ( index < 0 ) {
     logger.logEvent( 'log:warn', { cSpecifiers: [ modPath.path, { pattern, index } ], message: 'Received a negative index integer in `%s:formatCounter( pattern, index )`: %o' } );
     index = 0;
   }
   const values = pattern.split( ':' );
-  const validFormat = {
-    invalid: '`{Counter:' + pattern + '}` is invalid.',
-    negAbs: ' counter standardized to its absolute value.',
-    valid: [
-    '`{Counter}` only accepts the following two values:',
-    '`START_VALUE`: An integer\'s absolute value.',
-    '`STEP_VALUE`: An integer\'s absolute value.'
-    ]
-  };
-  const invalidFormat = validFormat.invalid + ' ' + validFormat.valid.join( '\n\t' );
   if ( values.length > 2 ) { throw new RangeError( invalidFormat ); }
   const isStartValid = !values[ 0 ] || ( typeof values[ 0 ] === 'string' && Number.isInteger( Number( values[ 0 ] ) ) );
   const isStepValid = !values[ 1 ] || ( typeof values[ 1 ] === 'string' && Number.isInteger( Number( values[ 1 ] ) ) );
@@ -159,7 +165,60 @@ const formatCounter = ( pattern = '', index = 0 ) => {
   return String( start + ( index * step ) );
 };
 
-/*const getRunValues = ( … ) => { …TBD… };*/
+/** Formats a runtime value using the specified Run token option.
+ *
+ * @param { string } pattern - The Run token option, excluding the `{Run:}` delimiters.
+ * @returns { string } The requested runtime value.
+ * @throws { TypeError } The pattern is not a string.
+ * @throws { RangeError } The pattern contains too few or too many components.
+ * @throws { SyntaxError } The requested token or option is unsupported.
+ */
+const getRunValues = ( pattern = '' ) => {
+  const validFormat = {
+    invalid: '`{Run' + ( pattern ? ':' + pattern : '' ) + '}` is invalid.',
+    valid: [
+      '`{Run}` requires at least one of the following options:',
+//      '`{Run:cycles}`: Number of times the bot instance has been restarted.',
+      '`{Run:pid}`: Node.js process ID.',
+      '`{Run:uptime}`: Compact process uptime, eg `2w3d9h17m24s`.',
+      '\t`{Run:uptime:s}`: Total elapsed uptime in seconds, eg `1502244`.',
+      '`{Run:version}`: Full bot version eg `v3.0.42`.',
+      '\t`{Run:version:major}`: Major version component.',
+      '\t`{Run:version:minor}`: Minor version component.',
+      '\t`{Run:version:patch}`: Patch version component.',
+      '\t`{Run:version:build}`: Alias for `version:patch`.'
+    ]
+  };
+  const invalidFormat = validFormat.invalid + ' ' + validFormat.valid.join( '\n\t' );
+  if ( typeof pattern !== 'string' ) { throw new TypeError( invalidFormat ); }
+  const values = pattern.toLowerCase().split( ':' ).filter( v => !!v );
+  if ( !values.length || values.length > 2 ) { throw new RangeError( invalidFormat ); }
+  switch ( values[ 0 ] ) {
+//    case 'cycles' : /* TBD */; break;
+    case 'pid' :
+      if ( values.length === 1 ) { return String( process.pid ); }
+      else { throw new SyntaxError( invalidFormat ); }
+      break;
+    case 'uptime' :
+      const totalMilliseconds = ( new Date() ).getTime() - /* ( startedAt from index.js ).getTime() */0;//temp 0 to prevent a crash
+      if ( values[ 1 ] === 's' ) { return String( Math.floor( totalMilliseconds / 1000 ) ); }
+      else if ( values.length === 1 ) { return getDurationString( totalMilliseconds, { getMos: true, getWks: true, getSecs: true }, 'short' ); }
+      else { throw new SyntaxError( invalidFormat ); }
+      break;
+    case 'version' :
+      const { Version } = paket;
+      if ( values.length === 1 ) { return 'v' + Version; }
+      const verParts = Version.split( '.' );
+      switch ( values[ 1 ] ) {
+        case 'major' : return verParts[ 0 ]; break;
+        case 'minor' : return verParts[ 1 ]; break;
+        case 'build' : case 'patch' : return verParts[ 2 ]; break;
+        default : throw new SyntaxError( invalidFormat );
+      }
+      break;
+    default : throw new SyntaxError( invalidFormat );
+  }
+};
 
 /** Builds an absolute log path from its configured pattern.
  *
@@ -179,8 +238,8 @@ const buildLogPath = ( pattern, timestamp, counterIndex = 0 ) => {
   }
   else { relativePath = relativePath.slice( 2 ); }
   relativePath = relativePath.replace( /\{Counter(?::([^}]*))?\}/g, ( match, format = '' ) => { return formatCounter( format, counterIndex ); } );
-  relativePath = relativePath.replace( /\{Date:([^}]+)\}/g, ( match, format ) => { return formatDate( timestamp, format ); } );
-//  relativePath = relativePath.replace( /\{Run:([^}]+)\}/g, ( match, format ) => { return getRunValues( format ); } );
+  relativePath = relativePath.replace( /\{Date(?::([^}]+))?\}/g, ( match, format ) => { return formatDate( timestamp, format ); } );
+//  relativePath = relativePath.replace( /\{Run(?::([^}]+))?\}/g, ( match, format ) => { return getRunValues( format ); } );
   const segments = relativePath.split( '/' );
   const filename = segments.pop();
   if ( !filename || filename === '.' || filename === '..' ) {
