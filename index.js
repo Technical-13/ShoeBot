@@ -125,12 +125,12 @@ Personas.forEach( ego => { if ( ego.Enabled ) { activePersonas.push( ego.idn ); 
 require( z.initDB.path )()
 .then( () => {
   console.log( ansi.success( 'Database initialization sequence completed successfully.' ) );
-  console.warn( ansi.success( 'Database initialization sequence completed successfully.' ) );//
+  console.warn( ansi.success( 'Database initialization sequence completed successfully.' ) );/*
 
   const { WebDash } = config;
-  if WebDash.Enabled { require( z.webDash.path )(); }
+  if ( WebDash.Enabled ) { require( z.webDash.path )(); }//*/
 } ).then( () => {// Increment bot restarts counter
-  config.Cycles++;  const configString = ;
+  config.Cycles++;
   fs.writeFileSync( z.config.path, JSON.stringify( config ) );//should add a .then to note success and .catch for errors
 /*} ).then( async () => {// Initialize Discord personas
   const discordPersona = [];
