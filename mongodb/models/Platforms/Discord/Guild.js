@@ -1,4 +1,4 @@
-const modData = { name: 'DiscordGuild', platform: 'mongodb', type: 'models' };
+const modData = { name: 'DiscordGuild', platform: 'models', type: 'mongodb' };
 const bot = require( '..' );
 const { model, Schema } = bot.mongoose;
 const { Snowflake } = Schema.Types;

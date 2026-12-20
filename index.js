@@ -23,7 +23,7 @@ const modData = { ext: 'js', name: 'index' };
 require( 'dotenv' ).config();
 const ansi = require( './functions/ansi.js' );
 const fs = require( 'fs' );
-const utils = require( './functions/utils.js' )();
+const utils = require( './functions/utils.js' );
 const { asBoolean, buildPath, getSecrets, isPlainObject } = utils;
 const config = require( buildPath( { ext: 'json', name: 'config' } ).path );
 const cnslVrbsty = ( def ) => config.Verbosity ?? def ?? 5;
@@ -122,8 +122,7 @@ const { idn, Personas } = config;
 const activePersonas = [];
 Personas.forEach( ego => { if ( ego.Enabled ) { activePersonas.push( ego.idn ); } } );
 
-require( z.initDB.path )()
-.then( () => {
+require( z.initDB.path ).then( () => {
   console.log( ansi.success( 'Database initialization sequence completed successfully.' ) );
   console.warn( ansi.success( 'Database initialization sequence completed successfully.' ) );/*
 

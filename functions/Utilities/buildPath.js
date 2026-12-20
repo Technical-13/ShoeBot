@@ -3,12 +3,11 @@ const root = process.cwd();
 const modData = { ext: 'js', file: 'buildPath.js', group: 'Utilities', name: 'buildPath', path: path.resolve( root, 'functions/Utilities/buildPath.js' ), type: 'functions' };
 const ansi = require( '../ansi.js' );
 
-/**
+/** Resolves a structured path configuration into an absolute filesystem path relative to the ShoeBot project root.
  * Loaded into bot.buildPath in index.js.
- * Resolves a structured path configuration into an absolute filesystem path.
- * Paths are resolved relative to the ShoeBot project root.
  *
- * @param { Object } objPath - The path configuration object.
+ * @param { Object | string } objPath - The path configuration object or a raw path string.
+ *   If a raw string is supplied, it will be broken into an object for processing.
  * @param { string } [ objPath.ext ] - Optional file extension, without the leading dot. An empty string is permitted.
  * @param { string } [ objPath.file ] - Optional filename override.
  *   If supplied and different from the calculated filename, the calculated filename is retained as bFile.
@@ -49,7 +48,57 @@ const ansi = require( '../ansi.js' );
  * The bFile and bPath properties preserve the corresponding calculated values when overrides are supplied.
  */
 module.exports = ( objPath = {} ) => {
-  const { ext, group, groups, isNamelessExtHiddenFilename, name, platform, type } = objPath;
+  if ( typeof objPath === 'string' ) {
+    const knownPathPrefixes = {
+      'functions/i18n/': { group: 'i18n', type: 'functions' },
+      'functions/loggers/': { group: 'loggers', type: 'functions' },
+      'functions/Utilities/': { group: 'Utilities', type: 'functions' },
+      'functions/': { type: 'functions' },
+      'i18n/': { type: 'i18n' },
+      'jsonObjects/': { type: 'jsonObjects' },
+      'mongodb/methods/platforms': { group: 'platforms', platform: 'methods', type: 'mongodb' },
+      'mongodb/methods/': { platform: 'methods', type: 'mongdb' },
+      'mongodb/models/Bot/Plaforms': { groups: [ 'Bot', 'Platforms' ], platform: 'models', type: 'mongodb' },
+      'mongodb/models/Bot': { group: 'Bot', platform: 'models', type: 'mongodb' },
+      'mongodb/models/': { platform: 'models', type: 'mongodb' },
+      'mongodb/types/': { platform: 'types', type: 'mongodb' },
+      'mongodb/': { type: 'mongdb' },
+      'platforms/': { type: 'platforms' },
+      'webDashboard/': { type: 'webDashboard' }
+    };
+    const processPath = objPath.replace( /\\/g, '/' );
+    if ( processPath.startsWith( '$/' ) ) { processPath = processPath.slice( 2 ); }
+    if ( processPath.startsWith( '/' ) ) { processPath = processPath.slice( 1 ); }
+    let probablePath = { calculated: true };
+    const dissectString = ( strVal ) => {
+      const strGroups = strVal.split( '/' );
+      const strFile = strGroups.pop();
+      const boolNEHF = Number( filename && filename !== '.' && filename !== '..' ? strFile.startsWith( '.' ) : false );
+      const arrFile = strFile.split( '.' );
+      const strExt = arrFile.length + boolNEHF >= 2 ? arrFile.pop() : null;
+      const strName = arrFile.length + boolNEHF === 1 ? null : ( boolNEHF ? '.' : '' ) + arrFile.join( '.' );
+      return { strExt, strGroups, strName };
+    };
+    Object.keys().forEach( prefix => {
+      if ( !processPath.startsWith( prefix ) && probablePath.calculated ) {
+        const { strExt, strGroups, strName } = dissectString( processPath );
+        probablePath = { calculated: true, ext: strExt, groups: strGroups, name: strName, path: processPath };
+      }
+      else if ( probablePath.calculated ) {
+        const baseObj = knownPathPrefixes[ prefix ];
+        const regexReplace = new RegExp( '$' + prefix );
+        processPath = processPath.replace( regexReplace, '' );
+        const { strExt, strGroups, strName } = dissectString( processPath );
+        probablePath = { ...baseObj, ext: strExt, groups: [ ...baseObj.groups, ...strGroups ], name: strName, path: processPath };
+      }
+    } );
+    if ( probablePath.calculated ) {
+      console.log( ansi.caution( 'Unable to match known path prefix in %s from %s.  Returning logical guess: %o' ), modData.path, objPath, probablePath );
+      delete probablePath.calculated;
+    }
+    objPath = probablePath;
+  }
+  const { ext, group, groups, isNamelessExtHiddenFilename, name, platform, type } = processPath;
   const pathBuilder = [];
   if ( typeof type === 'string' ) { pathBuilder.push( type ); }
   if ( typeof platform === 'string' ) { pathBuilder.push( platform ); }
@@ -94,5 +143,5 @@ module.exports = ( objPath = {} ) => {
   if ( objPath.file && objPath.file !== file ) { objPath.bFile = file; }
   if ( objPath.bFile && objPath.path && objPath.path !== res ) { objPath.bPath = res; }
   else if ( objPath.path && objPath.path !== res ) { objPath.path = res; }
-  return { file: file, path: res, ...objPath };
+  return { file: file, path: res, ...objPath, isBuildPath: true };
 };

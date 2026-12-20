@@ -1,49 +1,35 @@
 const modData = { ext: 'js', name: 'utils', type: 'functions' };
-const ansi = require( './ansi.js' );
+
+/** Loads and exposes ShoeBot's shared utility modules.
+ *
+ * Provides common data structure helpers, path resolution, duration formatting, secret management, internationalization, and parsing utilities.
+ *
+ * @module utils
+ *
+ * @property { Function } asBoolean - Converts a supported boolean-like value to a boolean.
+ * @property { Function } buildPath - Resolves a structured path configuration into an absolute filesystem path.
+ * @property { Function } duration - Formats a duration in milliseconds into a human-readable string.
+ * @property { Function } getSecrets - Loads and updates environment secrets for a specific persona.
+ * @property { Object< Function > } i18n - Collection of internationalization utilities.
+ * @property { Function } isPlainObject - Checks whether a value is a plain object.
+ * @property { Function } parser - Platform-specific parser utility loader.
+ */
+const ansi = require( './ansi.js' );//replace with logger later
 const buildPath = require( './Utilities/buildPath.js' );
 
-/** Loads ShoeBot's shared utility modules and return as collection in a single object.
- *
- * The internationalization and parser modules are themselves loaders, allowing their platform-specific utilities to be grouped together.
- *
- * @returns { {
- *   asBoolean: Function,
- *   buildPath: Function,
- *   duration: Function,
- *   getJSON: Function,
- *   i18n: Object< Function >,
- *   isPlainObject: Function,
- *   parser: Function
- * } } An object containing the loaded utility modules.
- */
-module.exports = () => {
-  const basePath = { ...modData, group: 'Utilities' };
-  const modPaths = {
-    buildPath: buildPath( { ...basePath, name: 'buildPath' } ).path,
-    dataStructures: buildPath( { ...modData, name: 'dataStructures' } ).path,
-    duration: buildPath( { ...basePath, name: 'duration' } ).path,
-    getSecrets: buildPath( { ...basePath, name: 'getSecrets' } ).path,
-    i18n: buildPath( { ...basePath, name: 'getInternationalizations' } ).path,
-    parser: buildPath( { ...basePath, name: 'parser' } ).path,
-    utils: buildPath( modData ).path
-  };
-  const { asBoolean, isPlainObject } = require( modPaths.dataStructures );
-  return {
-    asBoolean: asBoolean,
-    buildPath: buildPath,
-    duration: require( modPaths.duration ),
-    getJSON: value => {
-      try { return require( value ); }
-      catch ( fileError ) {
-        const errMsg = modPaths.utils + ':getJSON() failed to get a valid ' + value + ' file';
-        console.log( ansi.error( errMsg + '.' ) );
-        console.error( ansi.error( errMsg + ':\n\t%o' ), fileError );
-        return {};
-      }
-    },
-    getSecrets: require( modPaths.getSecrets ),
-    i18n: require( modPaths.i18n )(),
-    isPlainObject: isPlainObject,
-    parser: require( modPaths.parser ),
-  };
-}
+const basePath = { ...modData, group: 'Utilities' };
+const modPaths = {
+  dataStructures: buildPath( { ...modData, name: 'dataStructures' } ).path,
+  duration: buildPath( { ...basePath, name: 'duration' } ).path,
+  getSecrets: buildPath( { ...basePath, name: 'getSecrets' } ).path,
+  i18n: buildPath( { ...basePath, name: 'getInternationalizations' } ).path,
+  parser: buildPath( { ...basePath, name: 'parser' } ).path,
+  utils: buildPath( modData ).path
+};
+const { asBoolean, isPlainObject } = require( modPaths.dataStructures );
+const duration = require( modPaths.duration );
+const getSecrets = require( modPaths.getSecrets );
+const i18n = require( modPaths.i18n );
+const parser = require( modPaths.parser );
+
+module.exports = { asBoolean, buildPath, duration, getSecrets, i18n, parser };

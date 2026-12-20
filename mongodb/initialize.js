@@ -23,7 +23,15 @@ require( z.models.BotConfig.path );
 bot.mongo = mongo;
 const getBotConfig = require( z.methods.getBotConfig.path );
 
-module.exports = async () => {
+/** Initializes the MongoDB connection and bot database configuration.
+ *
+ * Establishes the database connection, loads the bot configuration,
+ * and assigns the resulting connection and configuration to bot.db.
+ *
+ * @returns { Promise< void > } A Promise that resolves when initialization completes.
+ * @throws { Err } If database initialization fails.
+ */
+const initialize = async () => {
   try {
     if ( !Core.DB.credentials ) {// log error to console then throw new Err() }
       console.log( '%s Please add it and try again.', ansi.error( 'mongodb authentication credential string missing from .env file.' ) );
@@ -48,4 +56,6 @@ module.exports = async () => {
     }
     throw new Err( 'Failed to initialize database.', errObject );
   }
-}
+};
+
+module.exports = initialize();

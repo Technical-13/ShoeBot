@@ -1,4 +1,4 @@
-const modData = { ext: 'js', name: 'Snowflake', platform: 'mongodb', type: 'types' };
+const modData = { ext: 'js', name: 'Snowflake', platform: 'types', type: 'mongodb' };
 const mongoose = require( 'mongoose' );
 const path = require( 'path' );
 const bot = require( process.cwd() );

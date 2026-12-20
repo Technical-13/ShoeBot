@@ -1,7 +1,7 @@
 const modData = { ext: 'js', group: 'Utilities', name: 'getSecrets', type: 'functions' };
 const ansi = require( '../ansi.js' );
-const utils = require( '../utils.js' )();
-const { buildPath, isPlainObject } = utils;
+const buildPath = require( './Utilities/buildPath.js' );
+const { isPlainObject } = require( buildPath( { ext: 'js', name: 'dataStructures', type: 'functions' } ).path );
 
 /**
  * Loads and updates environment secrets for a specific persona.
