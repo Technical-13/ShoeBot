@@ -1,8 +1,6 @@
 const modData = { ext: 'js', name: 'isDb', platform: 'libStructures', type: 'functions' };
 
-/** Shared helpers for identifying, inspecting, and normalizing MongoDB/Mongoose data structures.
- *
- * @module dataStructures.mongodb
+/** @module dataStructures.mongodb - Shared helpers for identifying, inspecting, and normalizing MongoDB/Mongoose data structures.
  *
  * @description-group: MongoDB/Mongoose specific checkers
  *   @property { Function } isDbDoc - Checks whether a value is a Mongoose document.
@@ -99,4 +97,4 @@ const getDbType = val => {
   return val.constructor.name || null;
 };
 
-module.exports = { isDbDoc, isDbObjectId, isDbSchemaType, isDbBSON, isDbInstance, isDbTypes, isDbStructure };
+module.exports = { isDbDoc, isDbObjectId, isDbSchemaType, isDbBSON, isDbInstance, isDbTypes, isDbStructure, getDbType };

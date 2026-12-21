@@ -1,6 +1,4 @@
 const modData = { ext: 'js', group: 'loggers', name: 'logFile', type: 'functions' };
-//const fs = require( 'node:fs/promises' );
-const path = require( 'path' );
 //const util = require( 'node:util' );
 const buildPath = require( '../Utilities/buildPath.js' );
 const modPath = buildPath( modData );
@@ -9,6 +7,7 @@ const zettel = {
   dateStrings: buildPath( { ext: 'json', name: 'dateStrings', type: 'jsonObjects' } ),
   duration: buildPath( { ext: 'js', group: 'Utilities', name: 'duration', type: 'functions' } ),
   Err: buildPath( { ext: 'js', name: 'Err', type: 'functions' } ),
+  fm: buildPath( { ext: 'js', group: 'Utilities', name: 'fileManager', type: 'functions' } ),
   logger: buildPath( { ext: 'js', name: 'logger', type: 'functions' } ),
   paket: buildPath( { ext: 'json', name: 'package' } )
 };
@@ -25,6 +24,7 @@ const dateStrings = require( zettel.dateStrings.path );
 const getDurationString = require( zettel.duration.path );
 const { months, weekdays } = dateStrings;
 const Err = require( zettel.Err.path );
+const fm = require( zettel.fm.path );
 const logger = require( zettel.logger.path );
 const paket = require( zettel.paket.path );
 
@@ -262,4 +262,20 @@ const buildLogPath = ( pattern, timestamp, counterIndex = 0 ) => {
   return buildPath( pathData ).path;
 };
 
-/**/
+/** Builds the contents of the body of the log files.
+ * 
+ * @param { Object } data - the data package for the contents of the body.
+ * @param { string } format - a supported output language formatting type.
+ * @returns { Object | string | void } I don't know if it's going to directly call the file writers or return values to them just yet or what kind of value it might return.
+ * @throws { TypeError } - when format isn't a support option.
+ */
+const bodyBuilder = ( data, format ) => {
+  const KNOWN_FORMATS = {
+    'chalk': [ 'ansi' ],
+    'json': [ 'json' ],
+    'markdown': [ 'md' ],
+    'plaintext': [ 'log', 'txt' ]
+  };
+  const arrFormats = Object.entries( KNOWN_FORMATS ).map( [ key, values ] => { return [ key, ...values ]; } );
+  if ( arrFormats.indexOf( format ) === -1 ) { throw new TypeError( '`' + format + '` is not a supported output `format` for `' + modPath.path + ':bodyBuilder()`' ); }
+};

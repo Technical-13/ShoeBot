@@ -1,8 +1,6 @@
 const modData = { ext: 'js', group: 'Utilities', name: 'fileManager', type: 'functions' };
 
-/** Manages filesystem inspection, reading, and writing operations.
- *
- * @module fileManager
+/** @module fileManager - Manages filesystem inspection, reading, and writing operations.
  *
  * @property { Function } appendFile - Appends data to a file.
  * @property { Function } chmod - Changes filesystem permissions.

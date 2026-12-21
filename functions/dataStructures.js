@@ -1,11 +1,10 @@
 const modData = { ext: 'js', name: 'dataStructures', type: 'functions' };
 
-/** Shared helpers for identifying, inspecting, and normalizing data structures.
- *
- * @module dataStructures
+/** @module dataStructures - Shared helpers for identifying, inspecting, and normalizing data structures.
  *
  * @description-group: Vanilla/Environment type checkers
  *   @property { Function } isNativeJS - Checks whether a value is a native JavaScript structure.
+ *   @property { Function } isNodeEnv - Checks whether a value is a Node.js process.env object.
  *   @property { Function } isNodeJS - Checks whether a value is a Node.js structure.
  *   @property { Function } isPlainObject - Checks whether a value is a plain object.
  *   @property { Function } isFSOptions - Checks whether a value is a valid fs option object/string.
@@ -14,18 +13,13 @@ const modData = { ext: 'js', name: 'dataStructures', type: 'functions' };
  *   @property { Function } asBoolean - Converts a supported boolean-like value to a boolean.
  *
  * @description-group: MongoDB/Mongoose structures
- * @description-sub-group: MongoDB/Mongoose specific checkers
  *   @property { Function } isDbDoc - Checks whether a value is a Mongoose document.
  *   @property { Function } isDbObjectId - Checks whether a value is a Mongoose ObjectId.
  *   @property { Function } isDbSchemaType - Checks whether a value is a Mongoose SchemaType.
- *
- * @description-sub-group: MongoDB/Mongoose generic checker
  *   @property { Function } isDbBSON - Checks whether a value is a representation of a Mongoose BSON value.
  *   @property { Function } isDbInstance - Checks whether a value is a Mongoose Class instance.
  *   @property { Function } isDbTypes - Checks whether a value is an instance of a Mongoose Types class.
  *   @property { Function } isDbStructure - Checks whether a value is a MongoDB structure.
- *
- * @description-sub-group: MongoDB/Mongoose constructor/instance/structure name getter
  *   @property { Function } getDbType - Gets the Mongoose type name represented by a schema type or constructor.
  *
  * @description-group: Generic type name getter
@@ -41,21 +35,31 @@ const buildPath = require( './Utilities/buildPath.js' );
  */
 const isNativeJS = val => {
   if ( val === null || typeof val !== 'object' ) { return true; }
+  if ( isNodeEnv( val ) ) { return false; }
   if ( isPlainObject( val ) ) { return true; }
   const nativePrototypes = [ Array.prototype, Date.prototype, Map.prototype, RegExp.prototype, Set.prototype ];
   return nativePrototypes.includes( Object.getPrototypeOf( val ) );
 };
 
-/** Checks whether a value is a Node.js structure.
+/** Checks whether a value is a Node.js process.env object.
  *
  * @param { * } val - The value to inspect.
  * @returns { boolean } Whether the value is a Node.js structure.
  */
+const isNodeEnv = val => { return val === process.env; }
+
+/** Checks whether a value is a Node.js specific structure.
+ *
+ * @param { * } val - The value to inspect.
+ * @returns { boolean } Whether the value is a Node.js structure.
+ */
+const { EventEmitter } = require( 'events' ), { Stats } = require( 'fs' );
+const timer = setTimeout( () => {}, 0 ), Timeout = timer.constructor; clearTimeout( timer );
 const isNodeJS = val => {
   if ( val === null || typeof val !== 'object' ) { return false; }
-  if ( Buffer.isBuffer( val ) ) { return true; }
-  const nodePrototypes = [ EventEmitter.prototype ];
-  return nodePrototypes.includes( Object.getPrototypeOf( val ) );
+  if ( Buffer.isBuffer( val ) || isNodeEnv( val ) || val === process ) { return true; }
+  if ( val instanceof EventEmitter || val instanceof Stats || val instanceof Timeout ) { return true; }
+  return false;
 };
 
 /** Checks whether a value is a plain object.
@@ -108,7 +112,7 @@ const asBoolean = val => {
 
 /* MongoDB/Mongoose structures */
 const isDb = require( buildPath( { ...modData, name: 'isDb', platform: 'libStructures' } ).path );
-const { isDbDoc, isDbObjectId, isDbSchemaType, isDbBSON, isDbInstance, isDbTypes, isDbStructure } = isDb;
+const { isDbStructure, getDbType } = isDb;
 
 /* Generic type name getter */
 /** Gets the type name of a passed in structure.
@@ -120,9 +124,9 @@ const getType = val => {
 //  if ( isDjsStructure( val ) ) { return 'Discord:' + getDjsType( val ); }
   if ( isDbStructure( val ) ) { return 'Mongoose:' + getDbType( val ); }
   const defaultName = Object.prototype.toString.call( val ).slice( 8, -1 );
-  if ( isNodeJS( val ) ) { return 'Node:' + defaultName; }
+  if ( isNodeJS( val ) ) { return 'Node:' + ( isNodeEnv( val ) ? 'ProcessEnv' : val.constructor?.name || defaultName ); }
   if ( isNativeJS( val ) ) { return 'JavaScript:' + defaultName; }
   return 'Unknown:' + defaultName;
 };
 
-module.exports = { isNativeJS, isNodeJS, isPlainObject, isFSOptions, asBoolean, ...isDb, getDbType, getType };
+module.exports = { isNativeJS, isNodeJS, isPlainObject, isFSOptions, asBoolean, ...isDb, getType };
