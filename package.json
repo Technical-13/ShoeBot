@@ -1,6 +1,6 @@
 {
   "name": "ShoeBot",
-  "version": "3.0.183",
+  "version": "3.0.184",
   "description": "",
   "main": "index.js",
   "scripts": {
@@ -27,12 +27,12 @@
     {
       "branch": "error-of-demogorgon",
       "offsetPatches": 7,
-      "patches": 183,
+      "patches": 184,
       "releases": [
         "2026-09-06T15:11:00Z"
       ],
-      "short": "980480e",
-      "shortAt": "2026-12-21T14:20:19-05:00"
+      "short": "ab9039c",
+      "shortAt": "2026-12-21T15:15:51-05:00"
     },
     {
       "branch": "next-gen",
