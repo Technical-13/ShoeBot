@@ -1,7 +1,7 @@
 {
   "name": "ShoeBot",
   "description": "Development and testing bot for all my bots",
-  "version": "3.0.182",
+  "version": "3.0.183",
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1"
@@ -32,12 +32,12 @@
     {
       "branch": "error-of-demogorgon",
       "offsetPatches": 7,
-      "patches": 182,
+      "patches": 183,
       "releases": [
         "2026-09-06T15:11:00Z"
       ],
-      "short": "5074538",
-      "shortAt": "2026-12-21T14:03:06-05:00"
+      "short": "980480e",
+      "shortAt": "2026-12-21T14:20:19-05:00"
     },
     {
       "branch": "next-gen",
