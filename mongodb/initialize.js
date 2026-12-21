@@ -1,10 +1,10 @@
 const modData = { ext: 'js', name: 'initialize', type: 'mongodb' };
 const bot = require( process.cwd() );
 const { ansi, buildPath, env, Err, secrets } = bot;
-const { isMongoDoc, isMongoObjectId, isMongoSubDoc } = require( buildPath( { ext: 'js', name: 'dataStructures', type: 'functions' } ).path );
+const { isDbDoc, isDbObjectId } = require( buildPath( { ext: 'js', name: 'dataStructures', type: 'functions' } ).path );
 const mongoose = require( 'mongoose' );
 mongoose.set( 'strictQuery', false );
-const mongo = { isDoc: isMongoDoc, isObjectId: isMongoObjectId, isSubDoc: isMongoSubDoc, mongoose: mongoose };
+const mongo = { isDoc: isDbDoc, isObjectId: isDbObjectId, mongoose: mongoose };
 const { Core } = secrets;
 const z = {
   methods: {
