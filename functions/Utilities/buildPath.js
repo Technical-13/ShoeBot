@@ -56,10 +56,10 @@ module.exports = ( objPath = {} ) => {
       'functions/': { type: 'functions' },
       'i18n/': { type: 'i18n' },
       'jsonObjects/': { type: 'jsonObjects' },
-      'mongodb/methods/platforms': { groups: [ 'platforms' ], platform: 'methods', type: 'mongodb' },
+      'mongodb/methods/platforms/': { groups: [ 'platforms' ], platform: 'methods', type: 'mongodb' },
       'mongodb/methods/': { platform: 'methods', type: 'mongodb' },
-      'mongodb/models/Bot/Platforms': { groups: [ 'Bot', 'Platforms' ], platform: 'models', type: 'mongodb' },
-      'mongodb/models/Bot': { groups: [ 'Bot' ], platform: 'models', type: 'mongodb' },
+      'mongodb/models/Bot/Platforms/': { groups: [ 'Bot', 'Platforms' ], platform: 'models', type: 'mongodb' },
+      'mongodb/models/Bot/': { groups: [ 'Bot' ], platform: 'models', type: 'mongodb' },
       'mongodb/models/': { platform: 'models', type: 'mongodb' },
       'mongodb/types/': { platform: 'types', type: 'mongodb' },
       'mongodb/': { type: 'mongodb' },
@@ -69,7 +69,7 @@ module.exports = ( objPath = {} ) => {
     let processPath = objPath.replace( /\\/g, '/' );
     if ( processPath.startsWith( '$/' ) ) { processPath = processPath.slice( 2 ); }
     if ( processPath.startsWith( '/' ) ) { processPath = processPath.slice( 1 ); }
-    let probablePath = { firstRun: true };
+    let probablePath = {};
     const dissectString = ( strVal ) => {
       const strGroups = strVal.split( '/' );
       const strFile = strGroups.pop();
@@ -79,18 +79,21 @@ module.exports = ( objPath = {} ) => {
       const strName = arrFile.length + boolNEHF === 1 ? null : ( boolNEHF ? '.' : '' ) + arrFile.join( '.' );
       return { strExt, strGroups, strName };
     };
-    Object.keys( knownPathPrefixes ).forEach( prefix => {
-      if ( !processPath.startsWith( prefix ) && probablePath.firstRun ) {
-        const { strExt, strGroups, strName } = dissectString( processPath );
-        probablePath = { calculated: true, ext: strExt, group: strGroups, name: strName, path: processPath };
-      }
-      else if ( probablePath.calculated ) {
+    Object.keys( knownPathPrefixes ).some( prefix => {
+      if ( processPath.startsWith( prefix ) ) {
         const baseObj = knownPathPrefixes[ prefix ];
+        if ( !baseObj.groups ) { baseObj.groups = []; }
         const regexReplace = new RegExp( '^' + prefix );
         processPath = processPath.replace( regexReplace, '' );
         const { strExt, strGroups, strName } = dissectString( processPath );
         probablePath = { ...baseObj, ext: strExt, group: [ ...baseObj.groups, ...strGroups ], name: strName, path: processPath };
+        return true;
       }
+      if ( !probablePath.calculated ) {
+        const { strExt, strGroups, strName } = dissectString( processPath );
+        probablePath = { calculated: true, ext: strExt, group: strGroups, name: strName, path: processPath };
+      }
+      return false;
     } );
     if ( probablePath.calculated ) {
       console.log( ansi.caution( 'Unable to match known path prefix in %s from %s.  Returning logical guess: %o' ), modData.path, objPath, probablePath );

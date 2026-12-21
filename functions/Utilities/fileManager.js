@@ -23,7 +23,7 @@ const fs = require( 'node:fs' );
 const buildPath = require( './buildPath.js' );
 const Err = require( buildPath( { ext: 'js', name: 'Err', type: 'functions' } ).path );
 const modPath = buildPath( modData ).path;
-const { isPlainObject } = require( buildPath( { ext: 'js', name: 'dataStructures', type: 'functions' } ).path );
+const { isFSOptions, isPlainObject } = require( buildPath( { ext: 'js', name: 'dataStructures', type: 'functions' } ).path );
 
 /** Standardizes a targetPath string into a buildPath object for improved processing.
  *
@@ -145,13 +145,22 @@ const getInfo = targetPath => {
 /** Reads and parses a JSON file.
  *
  * @param { Object | string } targetPath - The JSON file path to read.
- * @param { Object } [ options.encoding = 'utf8' ] - JSON read file options.
+ * @param { * } [ fallback ] - The value to return if reading or parsing fails.
+ * @param { Object | string } options - JSON read file options or encoding string.
+ * @param { string } [ options.encoding = 'utf8' ] - Character encoding for reading the file.
  * @returns { * } The parsed JSON value or fallback value.
  */
-const getJSON = ( targetPath, options = { encoding: 'utf8' } ) => {
+const getJSON = ( targetPath, ...args ) => {
   targetPath = standardizePath( targetPath );
-  try { return JSON.parse( readFile( targetPath.path, options ) ); }
-  catch ( err ) { throw new Err( 'Failed to read or parse JSON file.', { arguments: { targetPath, options }, botErr: err, inFunction: 'getJSON()', module: modData } ); }
+  let fallback = false, rawOptions = {};
+  if ( args.length >= 2 ) { [ fallback, rawOptions ] = args; }
+  else if ( args.length === 1 ) {  if ( isFSOptions( args[ 0 ] ) ) { rawOptions = args[ 0 ]; } else { fallback = args[ 0 ]; } }
+  const options = typeof rawOptions === 'string' ? { encoding: rawOptions } : { encoding: 'utf8', ...rawOptions };
+  try { return JSON.parse( readFile( targetPath, options ) ); }
+  catch ( err ) {
+    if ( fallback ) { return fallback; }
+    throw new Err( 'Failed to read or parse JSON file.', { arguments: { targetPath, fallback, options }, botErr: err, inFunction: 'getJSON()', module: modData } );
+  }
 };
 
 /** Checks whether a directory exists.

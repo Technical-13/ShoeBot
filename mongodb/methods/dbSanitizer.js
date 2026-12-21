@@ -239,7 +239,7 @@ const mergeDiffs = ( result, merge ) => {
  * @returns { Array } The sorted static contacts followed by non-empty command-added contacts.
  */
 const contacts = ( data ) => {
-  const jsonContacts = ( getJSON( contactPath ).Gurus || [] ).sort( ( a, b ) => a.ID - b.ID );
+  const jsonContacts = ( getJSON( contactPath, {} ).Gurus || [] ).sort( ( a, b ) => a.ID - b.ID );
   const cmdContacts = data.filter( c => c.ID === undefined );
   return [ ...jsonContacts, ...cmdContacts ].filter( c => Object.keys( isDoc( c ) ? c.toObject() : ( isPlainObject( c ) ? c : {} ) ).length );
 }

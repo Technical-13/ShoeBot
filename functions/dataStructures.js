@@ -6,6 +6,7 @@ const modData = { ext: 'js', name: 'dataStructures', type: 'functions' };
  *
  * @property { Function } asBoolean - Converts a supported boolean-like value to a boolean.
  * @property { Function } getMongoType - Gets the Mongoose type name represented by a schema type or constructor.
+ * @property { Function } isFSOptions - Checks whether a value is a valid fs option object/string.
  * @property { Function } isMongoArray - Checks whether a value is a Mongoose array.
  * @property { Function } isMongoDoc - Checks whether a value is a Mongoose document.
  * @property { Function } isMongoDocArr - Checks whether a value is a Mongoose document array.
@@ -44,61 +45,81 @@ const getMongoType = val => {
   return null;
 };
 
+/** Checks whether a value is a valid fs option object/string.
+ *
+ * @param { * } val - The value to inspect.
+ * @returns { boolean } Whether the value is a valid fs option object/string.
+ */
+const fsOptionKeys = new Set( [ 'encoding', 'flag', 'signal' ] );
+const isFSOptions = val => {
+  if ( typeof val === 'string' ) { return Buffer.isEncoding( val ); }
+  if ( val === null || typeof val !== 'object' || Array.isArray( val ) ) { return false; }
+  const proto = Object.getPrototypeOf( val );
+  if ( proto !== Object.prototype && proto !== null ) { return false; }
+  const keys = Object.keys( val );
+  if ( keys.length === 0 ) { return false; }
+  if ( !keys.every( k => fsOptionKeys.has( k ) ) ) { return false; }
+  if ( val.encoding != null && ( typeof val.encoding !== 'string' || !Buffer.isEncoding( val.encoding ) ) ) { return false; }
+  if ( val.flag !== undefined && typeof val.flag !== 'string' ) { return false; }
+  if ( val.signal !== undefined && !( val.signal instanceof AbortSignal ) ) { return false; }
+  return true;
+};
+
 /** Checks whether a value is a Mongoose array.
  *
  * @param { * } val - The value to inspect.
  * @returns { boolean } Whether the value is a Mongoose array.
  */
-const isMongoArray = val => { return val instanceof m.Types.Array; }
+const isMongoArray = val => { return val instanceof m.Types.Array; };
 
 /** Checks whether a value is a Mongoose document.
  *
  * @param { * } val - The value to inspect.
  * @returns { boolean } Whether the value is a Mongoose document.
  */
-const isMongoDoc = val => { return val instanceof m.Document; }
+const isMongoDoc = val => { return val instanceof m.Document; };
 
 /** Checks whether a value is a Mongoose document array.
  *
  * @param { * } val - The value to inspect.
  * @returns { boolean } Whether the value is a Mongoose document array.
  */
-const isMongoDocArr = val => { return val instanceof m.Types.DocumentArray; }
+const isMongoDocArr = val => { return val instanceof m.Types.DocumentArray; };
 
 /** Checks whether a value is a Mongoose map.
  *
  * @param { * } val - The value to inspect.
  * @returns { boolean } Whether the value is a Mongoose map.
  */
-const isMongoMap = val => { return val instanceof m.Types.Map; }
+const isMongoMap = val => { return val instanceof m.Types.Map; };
 
 /** Checks whether a value is a Mongoose model constructor.
  *
  * @param { * } val - The value to inspect.
  * @returns { boolean } Whether the value is a Mongoose model constructor.
  */
-const isMongoModel = val => { return typeof val === 'function' && ( val === m.Model || val.prototype instanceof m.Model ); }
+const isMongoModel = val => { return typeof val === 'function' && ( val === m.Model || val.prototype instanceof m.Model ); };
 
 /** Checks whether a value is a Mongoose ObjectId.
  *
  * @param { * } val - The value to inspect.
  * @returns { boolean } Whether the value is a Mongoose ObjectId.
  */
-const isMongoObjectId = val => { return val instanceof m.Types.ObjectId; }
+const isMongoObjectId = val => { return val instanceof m.Types.ObjectId; };
 
 /** Checks whether a value is a Mongoose schema.
  *
  * @param { * } val - The value to inspect.
  * @returns { boolean } Whether the value is a Mongoose schema.
  */
-const isMongoSchema = val => { return val instanceof m.Schema; }
+const isMongoSchema = val => { return val instanceof m.Schema; };
 
 /** Checks whether a value is a Mongoose subdocument.
  *
  * @param { * } val - The value to inspect.
  * @returns { boolean } Whether the value is a Mongoose subdocument.
  */
-const isMongoSubDoc = val => { return val instanceof m.Types.Subdocument; }
+const isMongoSubDoc = val => { return val instanceof m.Types.Subdocument; };
 
 /** Checks whether a value is a Mongoose schema type or constructor.
  *
@@ -106,7 +127,7 @@ const isMongoSubDoc = val => { return val instanceof m.Types.Subdocument; }
  * @returns { boolean } Whether the value is a Mongoose schema type or constructor.
  */
 const isMongoType = val => {
-  if ( typeof val === 'function' ) { return val === m.SchemaType || val.prototype instanceof m.SchemaType; }
+  if ( typeof val === 'function' ) { return val === m.SchemaType || val.prototype instanceof m.SchemaType; };
   return val instanceof m.SchemaType;
 };
 
@@ -124,4 +145,4 @@ const isPlainObject = val => {
 };
 
 const isMongo = { isMongoArray, isMongoDoc, isMongoDocArr, isMongoMap, isMongoModel, isMongoObjectId, isMongoSchema, isMongoSubDoc, isMongoType };
-module.exports = { asBoolean, getMongoType, ...isMongo, isPlainObject };
+module.exports = { asBoolean, getMongoType, isFSOptions, ...isMongo, isPlainObject };

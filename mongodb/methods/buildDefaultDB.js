@@ -19,7 +19,7 @@ const sanitize = require( buildPath( { ...modData, name: 'dbSanitizer' } ).path 
 module.exports = () => {
   try {
     const platformDefaults = sanitize.platforms( { mode: 'create', data: config.Platforms } );
-    const contactData = ( getJSON( contacts.path ).Gurus || [] )
+    const contactData = ( getJSON( contacts.path, {} ).Gurus || [] )
       .sort( ( a, b ) => a.ID - b.ID )
       .filter( c => Object.keys( isDoc( c ) ? c.toObject() : ( isPlainObject( c ) ? c : {} ) ).length );
     return {

@@ -1,5 +1,6 @@
 const modData = { ext: 'js', name: 'Err', type: 'functions' };
-const { buildPath, isPlainObject } = require( './utils.js' );
+const buildPath = require( './Utilities/buildPath.js' );
+const { isPlainObject } = require( buildPath( { ext: 'js', name: 'dataStructures', type: 'functions' } ).path );
 const modPath = buildPath( modData ).path;
 
 /** Determines whether a value is an accepted metadata container.
