@@ -1,11 +1,12 @@
 const modData = { ext: 'js', group: 'loggers', name: 'logFile', type: 'functions' };
 //const util = require( 'node:util' );
 const buildPath = require( '../Utilities/buildPath.js' );
-const modPath = buildPath( modData );
+const modFullData = buildPath( modData ), modPath = modFullData.path;
 const zettel = {
   config: buildPath( { ext: 'json', name: 'config' } ),
   dateStrings: buildPath( { ext: 'json', name: 'dateStrings', type: 'jsonObjects' } ),
   duration: buildPath( { ext: 'js', group: 'Utilities', name: 'duration', type: 'functions' } ),
+  dS: buildPath( { ext: 'js', name: 'dataStructures', type: 'functions' } ),
   Err: buildPath( { ext: 'js', name: 'Err', type: 'functions' } ),
   fm: buildPath( { ext: 'js', group: 'Utilities', name: 'fileManager', type: 'functions' } ),
   logger: buildPath( { ext: 'js', name: 'logger', type: 'functions' } ),
@@ -23,6 +24,7 @@ const logging = Logging || {
 const dateStrings = require( zettel.dateStrings.path );
 const getDurationString = require( zettel.duration.path );
 const { months, weekdays } = dateStrings;
+const { isPlainObject } = dS;
 const Err = require( zettel.Err.path );
 const fm = require( zettel.fm.path );
 const logger = require( zettel.logger.path );
@@ -149,7 +151,7 @@ const formatCounter = ( pattern = '', index = 0 ) => {
   const invalidFormat = validFormat.invalid + ' ' + validFormat.valid.join( '\n\t' );
   if ( typeof pattern !== 'string' ) { throw new TypeError( invalidFormat ); }
   if ( index < 0 ) {
-    logger.logEvent( 'log:warn', { cSpecifiers: [ modPath.path, { pattern, index } ], message: 'Received a negative index integer in `%s:formatCounter( pattern, index )`: %o' } );
+    logger.logEvent( 'log:warn', { cSpecifiers: [ modPath, { pattern, index } ], message: 'Received a negative index integer in `%s:formatCounter( pattern, index )`: %o' } );
     index = 0;
   }
   const values = pattern.split( ':' );
@@ -229,7 +231,7 @@ const getRunValues = ( pattern = '' ) => {
  */
 const buildLogPath = ( pattern, timestamp, counterIndex = 0 ) => {
   if ( typeof pattern !== 'string' ) {
-    throw new Err( 'Log paths must be strings beginning with "$' + path.sep + '".', { args: { pattern, timestamp, counterIndex }, module: modPath } );
+    throw new Err( 'Log paths must be strings beginning with "$' + path.sep + '".', { args: { pattern, timestamp, counterIndex }, module: modFullData } );
   }
   let relativePath = pattern.replace( /\\/g, '/' );
   if ( !relativePath.startsWith( '$/' ) ) {
@@ -243,7 +245,7 @@ const buildLogPath = ( pattern, timestamp, counterIndex = 0 ) => {
   const segments = relativePath.split( '/' );
   const filename = segments.pop();
   if ( !filename || filename === '.' || filename === '..' ) {
-    throw new Err( 'Log path must include a filename.', { args: { pattern, timestamp, counterIndex }, module: modPath } );
+    throw new Err( 'Log path must include a filename.', { args: { pattern, timestamp, counterIndex }, module: modFullData } );
   }
   const extensionIndex = filename.lastIndexOf( '.' );
   const name = extensionIndex > 0 ? filename.slice( 0, extensionIndex ) : filename;
@@ -263,19 +265,19 @@ const buildLogPath = ( pattern, timestamp, counterIndex = 0 ) => {
 };
 
 /** Builds the contents of the body of the log files.
- * 
- * @param { Object } data - the data package for the contents of the body.
+ *
+ * @param { Object } logObj - the logObj package for the contents of the body.
  * @param { string } format - a supported output language formatting type.
  * @returns { Object | string | void } I don't know if it's going to directly call the file writers or return values to them just yet or what kind of value it might return.
- * @throws { TypeError } - when format isn't a support option.
+ * @throws { TypeError } - when logObj and format aren't the proper types or format isn't a supported option.
  */
-const bodyBuilder = ( data, format ) => {
-  const KNOWN_FORMATS = {
-    'chalk': [ 'ansi' ],
-    'json': [ 'json' ],
-    'markdown': [ 'md' ],
-    'plaintext': [ 'log', 'txt' ]
-  };
-  const arrFormats = Object.entries( KNOWN_FORMATS ).map( [ key, values ] => { return [ key, ...values ]; } );
-  if ( arrFormats.indexOf( format ) === -1 ) { throw new TypeError( '`' + format + '` is not a supported output `format` for `' + modPath.path + ':bodyBuilder()`' ); }
+const bodyBuilder = ( logObj, format ) => {
+  if ( !isPlainObject( logObj ) ) { throw new TypeError( '`' + typeof logObj + '` is not the expected `Object` type for `logObj` in `' + modPath + ':bodyBuilder()`' ); }
+  if ( typeof format !== 'string' ) { throw new TypeError( '`' + typeof format + '` is not the expected `string` type for `format` in `' + modPath + ':bodyBuilder()`' ); }
+  const KNOWN_FORMATS = { 'chalk': [ 'ansi' ], 'json': [ 'json' ], 'markdown': [ 'md' ], 'plaintext': [ 'log', 'txt' ] };
+  const arrFormats = Object.entries( KNOWN_FORMATS ).flatMap( [ key, values ] => { return [ key, ...values ]; } );
+  if ( arrFormats.indexOf( format ) === -1 ) { throw new TypeError( '`' + format + '` is not a supported output `format` for `' + modPath + ':bodyBuilder()`' ); }
+  const useFormat = KNOWN_FORMATS[ format ] ? format : Object.keys( KNOWN_FORMATS ).find( key => { return KNOWN_FORMATS[ key ].includes( format ); } );
+  const { logData: data, timestamp, type, verbosity } = logObj;
+  const { cSpecifiers = [], message } = logData;
 };

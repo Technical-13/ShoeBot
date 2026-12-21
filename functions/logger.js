@@ -1,14 +1,17 @@
 const modData = { ext: 'js', name: 'logger', type: 'functions' };
+
+/* HEADER */
 const ansi = require( './ansi.js' );
 const buildPath = require( './Utilities/buildPath.js' );
 const modPath = ansi.path( buildPath( modData ).path );
-const fs = require( 'fs' );
 
+/* HEADER */
 const eventListener = ( logType, logObject, acknowledge, verbosity = 5 ) => {
   const completion = Promise.resolve().then( () => doLogging( { data: logObject, type: logType, verbosity: verbosity } ) );
   acknowledge( completion );
 };
 
+/* HEADER */
 const initialize = ( events, verbosity ) => {
   if ( events.listenerCount( 'doLog', eventListener ) > 0 ) {
     logEvent( 'log:warn', { message: 'Logger already running, use `reinitialize` instead if you are trying to reset it.' }, verbosity );
@@ -17,6 +20,7 @@ const initialize = ( events, verbosity ) => {
   events.on( 'doLog', eventListener );
 };
 
+/* HEADER */
 const reinitialize = ( events, verbosity ) => {
   if ( events.listenerCount( 'doLog', eventListener ) === 0 ) {
     logEvent( 'log:warn', { message: 'Logger not detected, please use `initialize` instead.' }, verbosity );
@@ -27,12 +31,22 @@ const reinitialize = ( events, verbosity ) => {
   events.on( 'doLog', eventListener );
 };
 
+/* HEADER */
 const logEvent = ( logType, logObject, verbosity = 5 ) => { return doLogging( { data: logObject, type: logType, verbosity: verbosity } ); };
+
+/* HEADER */
 const sendToPathData = { ...modData, group: 'loggers' };
+
+/* HEADER */
 const sendToConsole = ( logObject ) => { return require( buildPath( { ...sendToPathData, name: 'logConsole' } ).path )( logObject ); };
+
+/* HEADER */
 const sendToDatabase = ( logObject ) => { return require( buildPath( { ...sendToPathData, name: 'logDatabase' } ).path )( logObject ); };
+
+/* HEADER */
 const sendToFile = ( logObject ) => { return require( buildPath( { ...sendToPathData, name: 'logFile' } ).path )( logObject ); };
 
+/* HEADER */
 const standardizePlatform = ( errorPlatform, errObject ) => {
   const platform = typeof errorPlatform === 'string' ? errorPlatform.toLowerCase() : '';
   const standardizer = knownErrorPlatforms[ platform ];
@@ -40,12 +54,17 @@ const standardizePlatform = ( errorPlatform, errObject ) => {
   return standardizer( errObject );
 };
 
+/* HEADER */
 const doLogging = async ( { data, type, verbosity } ) => {
   const errorPlatform = data?.errorPlatform;
   let logData = data, standardizationError = null;
   if ( errorPlatform ) {
     try { logData = standardizePlatform( errorPlatform, data ); }
     catch ( error ) { standardizationError = error; }
+  }
+  if ( type.slice( 4 ) !== 'log:' ) {
+    logEvent( 'log:caution', { cSpecifiers: [ modPath ], message: '`%s:doLogging()` received `type` without `log:` prefix - standardizing to `LOG:`.' }, verbosity );
+    type = 'LOG:' + type;
   }
   const logObject = { data: logData, timestamp: new Date(), type: type, verbosity: verbosity ?? 5 };
   if ( standardizationError ) { logObject.standardizationError = standardizationError; }
