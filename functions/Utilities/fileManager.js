@@ -1,6 +1,8 @@
 const modData = { ext: 'js', group: 'Utilities', name: 'fileManager', type: 'functions' };
 
-/** @module fileManager - Manages filesystem inspection, reading, and writing operations.
+/** Manages filesystem inspection, reading, and writing operations.
+ *
+ * @module fileManager
  *
  * @property { Function } appendFile - Appends data to a file.
  * @property { Function } chmod - Changes filesystem permissions.
@@ -14,13 +16,13 @@ const modData = { ext: 'js', group: 'Utilities', name: 'fileManager', type: 'fun
  * @property { Function } readFile - Reads a file.
  * @property { Function } removeDirectory - Removes a directory.
  * @property { Function } removeFile - Removes a file.
- * @property { Function } watch - Adds a listener to watch a file for changes.// Implementation currently deferred
+ * // Implementation currently deferred // @property { Function } watch - Adds a listener to watch a file for changes.
  * @property { Function } writeFile - Writes data to a file.
  */
 const fs = require( 'node:fs' );
 const buildPath = require( './buildPath.js' );
 const Err = require( buildPath( { ext: 'js', name: 'Err', type: 'functions' } ).path );
-const modPath = buildPath( modData ).path;
+const modPath = buildPath( modData );
 const { isFSOptions, isPlainObject } = require( buildPath( { ext: 'js', name: 'dataStructures', type: 'functions' } ).path );
 
 /** Standardizes a targetPath string into a buildPath object for improved processing.
@@ -32,7 +34,7 @@ const { isFSOptions, isPlainObject } = require( buildPath( { ext: 'js', name: 'd
 const standardizePath = targetPath => {
   if ( isPlainObject( targetPath ) && targetPath.isBuildPath ) { return targetPath; }
   if ( typeof targetPath === 'string' ) { return buildPath( targetPath ); }
-  throw new TypeError( '`' + typeof targetPath + '` is not a valid `targetPath` input type for `' + modPath + ':standardizePath()`' );
+  throw new TypeError( '`' + typeof targetPath + '` is not a valid `targetPath` input type for `' + modPath.path + ':standardizePath()`' );
 };
 
 /** Appends data to a file.

@@ -1,29 +1,33 @@
 const modData = { ext: 'js', name: 'dataStructures', type: 'functions' };
 
-/** @module dataStructures - Shared helpers for identifying, inspecting, and normalizing data structures.
+/** Shared helpers for identifying, inspecting, and normalizing data structures.
  *
- * @description-group: Vanilla/Environment type checkers
- *   @property { Function } isNativeJS - Checks whether a value is a native JavaScript structure.
- *   @property { Function } isNodeEnv - Checks whether a value is a Node.js process.env object.
- *   @property { Function } isNodeJS - Checks whether a value is a Node.js structure.
- *   @property { Function } isPlainObject - Checks whether a value is a plain object.
- *   @property { Function } isFSOptions - Checks whether a value is a valid fs option object/string.
+ * @module dataStructures
  *
- * @description-group: Vanilla/Environment type converters
- *   @property { Function } asBoolean - Converts a supported boolean-like value to a boolean.
+ * @description
+ *   Vanilla/Environment type checkers
+ * @property { Function } isNativeJS - Checks whether a value is a native JavaScript structure.
+ * @property { Function } isNodeEnv - Checks whether a value is a Node.js process.env object.
+ * @property { Function } isNodeJS - Checks whether a value is a Node.js structure.
+ * @property { Function } isPlainObject - Checks whether a value is a plain object.
+ * @property { Function } isFSOptions - Checks whether a value is a valid fs option object/string.
  *
- * @description-group: MongoDB/Mongoose structures
- *   @property { Function } isDbDoc - Checks whether a value is a Mongoose document.
- *   @property { Function } isDbObjectId - Checks whether a value is a Mongoose ObjectId.
- *   @property { Function } isDbSchemaType - Checks whether a value is a Mongoose SchemaType.
- *   @property { Function } isDbBSON - Checks whether a value is a representation of a Mongoose BSON value.
- *   @property { Function } isDbInstance - Checks whether a value is a Mongoose Class instance.
- *   @property { Function } isDbTypes - Checks whether a value is an instance of a Mongoose Types class.
- *   @property { Function } isDbStructure - Checks whether a value is a MongoDB structure.
- *   @property { Function } getDbType - Gets the Mongoose type name represented by a schema type or constructor.
+ *   Vanilla/Environment type converters
+ * @property { Function } asBoolean - Converts a supported boolean-like value to a boolean.
  *
- * @description-group: Generic type name getter
- *   @property { Function } getType - Gets the type name of a passed in structure.
+ *   MongoDB/Mongoose structures
+ * @property { Function } isDbDoc - Checks whether a value is a Mongoose document.
+ * @property { Function } isDbObjectId - Checks whether a value is a Mongoose ObjectId.
+ * @property { Function } isDbSchemaType - Checks whether a value is a Mongoose SchemaType.
+ * @property { Function } isDbBSON - Checks whether a value is a representation of a Mongoose BSON value.
+ * @property { Function } isDbInstance - Checks whether a value is a Mongoose Class instance.
+ * @property { Function } isDbTypes - Checks whether a value is an instance of a Mongoose Types class.
+ * @property { Function } isDbStructure - Checks whether a value is a MongoDB structure.
+ * @property { Function } getDbType - Gets the Mongoose type name represented by a schema type or constructor.
+ *
+ *   Generic type name getter
+ * @property { Function } getType - Gets the type name of a passed in structure.
+ *
  */
 const buildPath = require( './Utilities/buildPath.js' );
 

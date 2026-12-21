@@ -1,38 +1,42 @@
 const modData = { ext: 'js', name: 'utils', type: 'functions' };
 
-/** @module utils - Loads and exposes ShoeBot's shared utility modules.
+/** Loads and exposes ShoeBot's shared utility modules.
  *
- * @description Provides common data structure helpers, path resolution, duration formatting, secret management, internationalization, and parsing utilities.
+ * @module utils
+ *
+ * @description
+ *   Provides common data structure helpers, path resolution, duration formatting, secret management, internationalization, and parsing utilities.
  *
  * @property { Object< Function > } dS - Following collection of data structure checks and identifiers.
- *   @property { Function } isNativeJS - Checks whether a value is a native JavaScript structure.
- *   @property { Function } isNodeEnv - Checks whether a value is a Node.js process.env object.
- *   @property { Function } isNodeJS - Checks whether a value is a Node.js structure.
- *   @property { Function } isPlainObject - Checks whether a value is a plain object.
- *   @property { Function } isFSOptions - Checks whether a value is a valid fs option object/string.
- *   @property { Function } asBoolean - Converts a supported boolean-like value to a boolean.
- *   @property { Function } getType - Gets the type name of a passed in structure.
+ *  - { Function } isNativeJS - Checks whether a value is a native JavaScript structure.
+ *  - { Function } isNodeEnv - Checks whether a value is a Node.js process.env object.
+ *  - { Function } isNodeJS - Checks whether a value is a Node.js structure.
+ *  - { Function } isPlainObject - Checks whether a value is a plain object.
+ *  - { Function } isFSOptions - Checks whether a value is a valid fs option object/string.
+ *  - { Function } asBoolean - Converts a supported boolean-like value to a boolean.
+ *  - { Function } getType - Gets the type name of a passed in structure.
  * @property { Function } buildPath - Resolves a structured path configuration into an absolute filesystem path.
  * @property { Function } duration - Formats a duration in milliseconds into a human-readable string.
  * @property { Object< Function > } fm - Collection of file system management utilities.
- *   @property { Function } appendFile - Appends data to a file.
- *   @property { Function } chmod - Changes filesystem permissions.
- *   @property { Function } createDirectory - Creates a directory.
- *   @property { Function } doesDirectoryExist - Checks whether a directory exists.
- *   @property { Function } doesFileExist - Checks whether a file exists.
- *   @property { Function } getInfo - Gets filesystem information about a path.
- *   @property { Function } getJSON - Reads and parses a JSON file.
- *   @property { Function } isDirectoryEmpty - Checks whether a directory is empty.
- *   @property { Function } isFileEmpty - Checks whether a file is empty.
- *   @property { Function } readFile - Reads a file.
- *   @property { Function } removeDirectory - Removes a directory.
- *   @property { Function } removeFile - Removes a file.
- *   @property { Function } writeFile - Writes data to a file.
+ *  - { Function } appendFile - Appends data to a file.
+ *  - { Function } chmod - Changes filesystem permissions.
+ *  - { Function } createDirectory - Creates a directory.
+ *  - { Function } doesDirectoryExist - Checks whether a directory exists.
+ *  - { Function } doesFileExist - Checks whether a file exists.
+ *  - { Function } getInfo - Gets filesystem information about a path.
+ *  - { Function } getJSON - Reads and parses a JSON file.
+ *  - { Function } isDirectoryEmpty - Checks whether a directory is empty.
+ *  - { Function } isFileEmpty - Checks whether a file is empty.
+ *  - { Function } readFile - Reads a file.
+ *  - { Function } removeDirectory - Removes a directory.
+ *  - { Function } removeFile - Removes a file.
+ *  - { Function } writeFile - Writes data to a file.
  * @property { Function } getSecrets - Loads and updates environment secrets for a specific persona.
  * @property { Object< Function > } i18n - Collection of internationalization utilities.
- *   @property { Function } validateLangCode - Validates an IANA language tag and retrieves its display name.
+ *  - { Function } validateLangCode - Validates an IANA language tag and retrieves its display name.
  * @property { Function } isPlainObject - Checks whether a value is a plain object.
  * @property { Function } parser - Platform-specific parser utility loader.
+ *
  */
 const ansi = require( './ansi.js' );//replace with logger later
 const buildPath = require( './Utilities/buildPath.js' );

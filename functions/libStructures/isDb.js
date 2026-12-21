@@ -1,20 +1,24 @@
 const modData = { ext: 'js', name: 'isDb', platform: 'libStructures', type: 'functions' };
 
-/** @module dataStructures.mongodb - Shared helpers for identifying, inspecting, and normalizing MongoDB/Mongoose data structures.
+/** Shared helpers for identifying, inspecting, and normalizing MongoDB/Mongoose data structures.
  *
- * @description-group: MongoDB/Mongoose specific checkers
- *   @property { Function } isDbDoc - Checks whether a value is a Mongoose document.
- *   @property { Function } isDbObjectId - Checks whether a value is a Mongoose ObjectId.
- *   @property { Function } isDbSchemaType - Checks whether a value is a Mongoose SchemaType.
+ * @module dataStructures.mongodb
  *
- * @description-group: MongoDB/Mongoose generic checker
- *   @property { Function } isDbBSON - Checks whether a value is a representation of a Mongoose BSON value.
- *   @property { Function } isDbInstance - Checks whether a value is a Mongoose Class instance.
- *   @property { Function } isDbTypes - Checks whether a value is an instance of a Mongoose Types class.
- *   @property { Function } isDbStructure - Checks whether a value is a MongoDB structure.
+ * @description
+ *   MongoDB/Mongoose specific checkers
+ * @property { Function } isDbDoc - Checks whether a value is a Mongoose document.
+ * @property { Function } isDbObjectId - Checks whether a value is a Mongoose ObjectId.
+ * @property { Function } isDbSchemaType - Checks whether a value is a Mongoose SchemaType.
  *
- * @description-group: MongoDB/Mongoose constructor/instance/structure name getter
- *   @property { Function } getDbType - Gets the Mongoose type name represented by a schema type or constructor.
+ *   MongoDB/Mongoose generic checker
+ * @property { Function } isDbBSON - Checks whether a value is a representation of a Mongoose BSON value.
+ * @property { Function } isDbInstance - Checks whether a value is a Mongoose Class instance.
+ * @property { Function } isDbTypes - Checks whether a value is an instance of a Mongoose Types class.
+ * @property { Function } isDbStructure - Checks whether a value is a MongoDB structure.
+ *
+ *   MongoDB/Mongoose constructor/instance/structure name getter
+ * @property { Function } getDbType - Gets the Mongoose type name represented by a schema type or constructor.
+ *
  */
 const m = require( 'mongoose' );
 
