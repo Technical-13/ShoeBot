@@ -146,20 +146,24 @@ const getInfo = targetPath => {
  *
  * @param { Object | string } targetPath - The JSON file path to read.
  * @param { * } [ fallback ] - The value to return if reading or parsing fails.
- * @param { Object | string } options - JSON read file options or encoding string.
+ * @param { Object | string } [ options ] - JSON read file options or encoding string.
  * @param { string } [ options.encoding = 'utf8' ] - Character encoding for reading the file.
  * @returns { * } The parsed JSON value or fallback value.
  */
 const getJSON = ( targetPath, ...args ) => {
   targetPath = standardizePath( targetPath );
-  let fallback = false, rawOptions = {};
-  if ( args.length >= 2 ) { [ fallback, rawOptions ] = args; }
-  else if ( args.length === 1 ) {  if ( isFSOptions( args[ 0 ] ) ) { rawOptions = args[ 0 ]; } else { fallback = args[ 0 ]; } }
-  const options = typeof rawOptions === 'string' ? { encoding: rawOptions } : { encoding: 'utf8', ...rawOptions };
+  let noErr = false, fallback, rawOptions;
+  if ( args.length >= 2 ) { [ fallback, rawOptions ] = args; noErr = true; }
+  else if ( args.length === 1 ) { if ( isFSOptions( args[ 0 ] ) ) { rawOptions = args[ 0 ]; } else { fallback = args[ 0 ]; noErr = true; } }
+  if ( !isFSOptions( rawOptions ) ) {// Should use logger later.
+    console.warn( '%s:getJSON() got invalid fs options value. Using default instead.\n\tReceived: %o\n\tEvaluated options: %o', modData, { targetPath, ...args }, rawOptions );
+  }
+  const options = isFSOptions( rawOptions ) ? ( typeof rawOptions === 'string' ? { encoding: rawOptions } : { encoding: 'utf8', ...rawOptions } ) : { encoding: 'utf8' };
   try { return JSON.parse( readFile( targetPath, options ) ); }
   catch ( err ) {
-    if ( fallback ) { return fallback; }
-    throw new Err( 'Failed to read or parse JSON file.', { arguments: { targetPath, fallback, options }, botErr: err, inFunction: 'getJSON()', module: modData } );
+    if ( noErr ) { return fallback; }
+    const errReadParse = err instanceof SyntaxError ? 'parse' : 'read';
+    throw new Err( 'Failed to ' + errReadParse + ' JSON file.', { arguments: { targetPath, ...args }, botErr: err, inFunction: 'getJSON()', module: modData } );
   }
 };
 
@@ -203,10 +207,14 @@ const readFile = ( targetPath, options ) => fs.readFileSync( standardizePath( ta
  *
  * @param { Object | string } targetPath - The directory path to remove.
  * @param { Object } [ options ] - Removal options.
- *   Set `{ recursive: true }` to remove the directory and contents, if any exist.
+ * @param { Object } [ options.recursive = false ] - Toggle to remove the directory and contents, if any exist.
  * @returns { void }
  */
-const removeDirectory = ( targetPath, options = {} ) => fs.rmSync( standardizePath( targetPath ).path, { recursive: false, ...options } );
+const removeDirectory = ( targetPath, options = { recursive: false } ) => {
+  const absolutePath = standardizePath( targetPath ).path;
+  if ( options.recursive === true ) { return fs.rmSync( absolutePath, options ); }
+  return fs.rmdirSync( absolutePath );
+};
 
 /** Removes a file.
  *
