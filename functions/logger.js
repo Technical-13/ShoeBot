@@ -70,7 +70,7 @@ const doLogging = async ( { data, type, verbosity } ) => {
     logEvent( 'log:caution', { cSpecifiers: [ modPath ], message: '`%s:doLogging()` received `type` without `log:` prefix - standardizing to `LOG:`.' }, verbosity );
     type = 'LOG:' + type;
   }
-  const logObject = { data: logData, timestamp: new Date(), type: type, verbosity: verbosity };
+  const logObject = { logData, timestamp: new Date(), type: type, verbosity: verbosity };
   if ( standardizationError ) { logObject.standardizationError = standardizationError; }
   const outputs = await Promise.allSettled( [
     Promise.resolve().then( () => sendToConsole( logObject ) ),

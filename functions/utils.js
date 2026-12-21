@@ -59,7 +59,7 @@ const count = ( str, pattern ) => {
     if ( pattern === '' ) { return 0; }
     const match = pattern.match( /^\/(.+)\/([dgimsuvy]*)$/ );
     if ( match ) {
-      const flags = match[ 2 ] ? Array.from( new Set( [ ...match[ 2 ].split( '' ), 'g' ) ) : [ 'g' ];
+      const flags = match[ 2 ] ? Array.from( new Set( [ ...match[ 2 ].split( '' ), 'g' ] ) ) : [ 'g' ];
       try { pattern = new RegExp( match[ 1 ], flags.join( '' ) ); }
       catch ( err ) {
         if ( err instanceof SyntaxError ) { return str.split( pattern ).length - 1; }

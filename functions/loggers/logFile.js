@@ -24,7 +24,6 @@ const logging = Logging || {
 const dateStrings = require( zettel.dateStrings.path );
 const getDurationString = require( zettel.duration.path );
 const { months, weekdays } = dateStrings;
-const {  } = require( zettel.dS.path );
 const Err = require( zettel.Err.path );
 const fm = require( zettel.fm.path );
 const logger = require( zettel.logger.path );
@@ -279,8 +278,8 @@ const bodyBuilder = ( logObj, format ) => {
   const arrFormats = Object.entries( KNOWN_FORMATS ).flatMap( [ key, values ] => { return [ key, ...values ]; } );
   if ( arrFormats.indexOf( format ) === -1 ) { throw new TypeError( '`' + format + '` is not a supported output `format` for `' + modPath + ':bodyBuilder()`' ); }
   const useFormat = KNOWN_FORMATS[ format ] ? format : Object.keys( KNOWN_FORMATS ).find( key => { return KNOWN_FORMATS[ key ].includes( format ); } );
-  const { logData: data, timestamp, type, verbosity } = logObj;
-  const { cSpecifiers = [], message } = logData;
+  const { logData, standardizationError, timestamp, type, verbosity } = logObj;
+  const { cSpecifiers = [], errorPlatform, message, showTag, showTime, ...extraAssets } = logData;
   const usedSpecifiers = count( message, /%%|%[Odfios]/g ) - count( message, /%%/g );
-  const cSpecOverflow = cSpecifiers.length > usedSpecifiers ? cSpecifiers.slice( usedSpecifiers ) : [];
+  extraAssets.cSpecOverflow = cSpecifiers.length > usedSpecifiers ? cSpecifiers.slice( usedSpecifiers ) : [];
 };

@@ -15,12 +15,12 @@ const paket = require( zettel.paket.path );
  * @param { Object } logObject - The prepared logger envelope.
  */
 module.exports = ( logObject ) => {
-  const { data, timestamp, verbosity } = logObject, type = typeof type === 'string' ? type.toLowerCase() : null;
-  const { cSpecifiers, message: msg, showTag, showTime } = { cSpecifiers: [], message: '', showTag: true, showTime: true, ...data };
+  const { logData, timestamp, verbosity } = logObject, type = typeof logObject.type === 'string' ? logObject.type.toLowerCase() : null;
+  const { cSpecifiers, message: msg, showTag, showTime } = { cSpecifiers: [], message: '', showTag: true, showTime: true, ...logData };
   const tag = showTag ? ansi.v[ verbosity ]( '[' + paket.name + ' v' + paket.version + ']' ) : '';
   const time = showTime ? '[' + timestamp.toISOString() + ']' : '';
   const tt = tag + ( showTag && showTime ? ' ' : '' ) + time + ( showTag || showTime ? ': ' : '' );
-  let message = '%s%o', output = [ tt, data ];
+  let message = '%s%o', output = [ tt, logData ];
   if ( typeof msg === 'string' && msg.trim().length ) { message = '%s' + msg; output = [ tt, ...cSpecifiers ]; }
 
   switch ( type ) {
@@ -29,9 +29,9 @@ module.exports = ( logObject ) => {
 /*    case 'log:database' : console.warn( ansi.dbErr( message ), ...output ); break;// TBD */
     case 'log:debug' : console.debug( message, ...output ); break;
 /*    case 'log:error' : console.error( ansi.error( message ), ...output ); break;// TBD */
-/*    case 'log:fatal' :
-      console.error( ansi.fatal( message ), ...output );
-      const fatalErr = { Err, Error } = { Err: new Err(), Error: new Error(), ...data };
+/*    case 'log:fatal' :// TBD
+      console.error( ansi.fatal( message ), ...output );// TBD
+      const fatalErr = { Err, Error } = { Err: new Err(), Error: new Error(), ...logData };// TBD
       break;// TBD */
     case 'log:info' : console.info( message, ...output ); break;
     case 'log:network' : console.info( ansi.network( message ), ...output ); break;
