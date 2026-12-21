@@ -4,11 +4,13 @@ const modData = { ext: 'js', name: 'dataStructures', type: 'functions' };
  *
  * @module dataStructures
  *
- * @description-group: Vanilla type checkers
+ * @description-group: Vanilla/Environment type checkers
+ *   @property { Function } isNativeJS - Checks whether a value is a native JavaScript structure.
+ *   @property { Function } isNodeJS - Checks whether a value is a Node.js structure.
  *   @property { Function } isPlainObject - Checks whether a value is a plain object.
  *   @property { Function } isFSOptions - Checks whether a value is a valid fs option object/string.
  *
- * @description-group: Vanilla type converters
+ * @description-group: Vanilla/Environment type converters
  *   @property { Function } asBoolean - Converts a supported boolean-like value to a boolean.
  *
  * @description-group: MongoDB/Mongoose structures
@@ -25,9 +27,37 @@ const modData = { ext: 'js', name: 'dataStructures', type: 'functions' };
  *
  * @description-sub-group: MongoDB/Mongoose constructor/instance/structure name getter
  *   @property { Function } getDbType - Gets the Mongoose type name represented by a schema type or constructor.
+ *
+ * @description-group: Generic type name getter
+ *   @property { Function } getType - Gets the type name of a passed in structure.
  */
+const buildPath = require( './Utilities/buildPath.js' );
 
-/* Vanilla type checkers */
+/* Vanilla/Environment type checkers */
+/** Checks whether a value is a native JavaScript structure.
+ *
+ * @param { * } val - The value to inspect.
+ * @returns { boolean } Whether the value is a native JavaScript structure.
+ */
+const isNativeJS = val => {
+  if ( val === null || typeof val !== 'object' ) { return true; }
+  if ( isPlainObject( val ) ) { return true; }
+  const nativePrototypes = [ Array.prototype, Date.prototype, Map.prototype, RegExp.prototype, Set.prototype ];
+  return nativePrototypes.includes( Object.getPrototypeOf( val ) );
+};
+
+/** Checks whether a value is a Node.js structure.
+ *
+ * @param { * } val - The value to inspect.
+ * @returns { boolean } Whether the value is a Node.js structure.
+ */
+const isNodeJS = val => {
+  if ( val === null || typeof val !== 'object' ) { return false; }
+  if ( Buffer.isBuffer( val ) ) { return true; }
+  const nodePrototypes = [ EventEmitter.prototype ];
+  return nodePrototypes.includes( Object.getPrototypeOf( val ) );
+};
+
 /** Checks whether a value is a plain object.
  *
  * Mongoose documents and other objects with custom prototypes are excluded.
@@ -61,7 +91,7 @@ const isFSOptions = val => {
   return true;
 };
 
-/* Vanilla type converters */
+/* Vanilla/Environment type converters */
 /** Converts a supported boolean-like value to a boolean.
  *
  * @param { * } val - The value to convert.
@@ -77,86 +107,22 @@ const asBoolean = val => {
 };
 
 /* MongoDB/Mongoose structures */
-const m = require( 'mongoose' );
+const isDb = require( buildPath( { ...modData, name: 'isDb', platform: 'libStructures' } ).path );
+const { isDbDoc, isDbObjectId, isDbSchemaType, isDbBSON, isDbInstance, isDbTypes, isDbStructure } = isDb;
 
-/* MongoDB/Mongoose specific checkers */
-/** Checks whether a value is a Mongoose document.
+/* Generic type name getter */
+/** Gets the type name of a passed in structure.
  *
  * @param { * } val - The value to inspect.
- * @returns { boolean } Whether the value is a Mongoose document.
+ * @returns { string } The JavaScript type name.
  */
-const isDbDoc = val => { return val instanceof m.Document; };
-
-/** Checks whether a value is a Mongoose ObjectId.
- *
- * @param { * } val - The value to inspect.
- * @returns { boolean } Whether the value is a Mongoose ObjectId.
- */
-const isDbObjectId = val => { return val instanceof m.Types.ObjectId; };
-
-/** Checks whether a value is a Mongoose SchemaType.
- *
- * @param { * } val - The value to inspect.
- * @returns { boolean } Whether the value is a Mongoose SchemaType.
- */
-const isDbSchemaType = val => { return val instanceof m.SchemaType; };
-
-/* MongoDB/Mongoose generic checkers */
-/** Checks whether a value is a MongoDB BSON value.
- *
- * @param { * } val - The value to inspect.
- * @returns { boolean } Whether the value is associated with a MongoDB BSON value.
- */
-const isDbBSON = val => {
-  const { Binary, Code, DBRef, Decimal128, Double, Int32, Long, MaxKey, MinKey, ObjectId, BSONRegExp, BSONSymbol, Timestamp } = m.mongo;
-  const mongoTypes = [ Binary, Code, DBRef, Decimal128, Double, Int32, Long, MaxKey, MinKey, ObjectId, BSONRegExp, BSONSymbol, Timestamp ];
-  return mongoTypes.some( mongoType => typeof mongoType === 'function' && val instanceof mongoType );
+const getType = val => {
+//  if ( isDjsStructure( val ) ) { return 'Discord:' + getDjsType( val ); }
+  if ( isDbStructure( val ) ) { return 'Mongoose:' + getDbType( val ); }
+  const defaultName = Object.prototype.toString.call( val ).slice( 8, -1 );
+  if ( isNodeJS( val ) ) { return 'Node:' + defaultName; }
+  if ( isNativeJS( val ) ) { return 'JavaScript:' + defaultName; }
+  return 'Unknown:' + defaultName;
 };
 
-/** Checks whether a value is a MongoDB Class instance.
- *
- * @param { * } val - The value to inspect.
- * @returns { boolean } Whether the value is associated with a MongoDB Class instance.
- */
-const isDbInstance = val => {
-  const mongoClasses = [ m.Aggregate, m.Collection, m.Connection, m.Document, m.Error, m.Mongoose, m.Query, m.Schema, m.SchemaType, m.VirtualType ];
-  return mongoClasses.some( mongoClass => val instanceof mongoClass );
-};
-
-/** Checks whether a value is an instance of a Mongoose Types class.
- *
- * @param { * } val - The value to inspect.
- * @returns { boolean } Whether the value is associated with a MongoDB Types.
- */
-const isDbTypes = val => {
-  const mT = m.Types;
-  const mongoTypes = [ mT.Array, mT.DocumentArray, mT.Map, mT.ObjectId, mT.Subdocument ];
-  return mongoTypes.some( mongoType => val instanceof mongoType );
-};
-
-/** Checks whether a value is a Mongoose or MongoDB structure.
- *
- * @param { * } val - The value to inspect.
- * @returns { boolean } Whether the value is associated with MongoDB.
- */
-const isDbStructure = val => {
-  const type = typeof val;
-  if ( val === null || ( type !== 'object' && type !== 'function' ) ) { return false; }
-  if ( isDbBSON( val ) || isDbInstance( val ) || isDbTypes( val ) ) { return true; }
-  return false;
-};
-
-/* MongoDB/Mongoose constructor/instance/structure name getter */
-/** Gets the Mongoose type name represented by a schema type or constructor.
- *
- * @param { * } val - The schema type or constructor to inspect.
- * @returns { string | null } The Mongoose type name, or null if unsupported.
- */
-const getDbType = val => {
-  if ( !isDbStructure( val ) ) { return null; }
-  if ( isDbSchemaType( val ) ) { return val.instance || val.constructor.name || null; }
-  return val.constructor.name || null;
-};
-
-const isDb = { isDbDoc, isDbObjectId, isDbSchemaType, isDbBSON, isDbInstance, isDbTypes, isDbStructure };
-module.exports = { isPlainObject, isFSOptions, asBoolean, ...isDb, getDbType };
+module.exports = { isNativeJS, isNodeJS, isPlainObject, isFSOptions, asBoolean, ...isDb, getDbType, getType };
