@@ -15,7 +15,7 @@ const paket = require( zettel.paket.path );
  * @param { Object } logObject - The prepared logger envelope.
  */
 module.exports = ( logObject ) => {
-  const { data, timestamp, type, verbosity } = logObject;
+  const { data, timestamp, verbosity } = logObject, type = typeof type === 'string' ? type.toLowerCase() : null;
   const { cSpecifiers, message: msg, showTag, showTime } = { cSpecifiers: [], message: '', showTag: true, showTime: true, ...data };
   const tag = showTag ? ansi.v[ verbosity ]( '[' + paket.name + ' v' + paket.version + ']' ) : '';
   const time = showTime ? '[' + timestamp.toISOString() + ']' : '';

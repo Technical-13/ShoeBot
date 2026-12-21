@@ -6,11 +6,11 @@ const zettel = {
   config: buildPath( { ext: 'json', name: 'config' } ),
   dateStrings: buildPath( { ext: 'json', name: 'dateStrings', type: 'jsonObjects' } ),
   duration: buildPath( { ext: 'js', group: 'Utilities', name: 'duration', type: 'functions' } ),
-  dS: buildPath( { ext: 'js', name: 'dataStructures', type: 'functions' } ),
   Err: buildPath( { ext: 'js', name: 'Err', type: 'functions' } ),
   fm: buildPath( { ext: 'js', group: 'Utilities', name: 'fileManager', type: 'functions' } ),
   logger: buildPath( { ext: 'js', name: 'logger', type: 'functions' } ),
-  paket: buildPath( { ext: 'json', name: 'package' } )
+  paket: buildPath( { ext: 'json', name: 'package' } ),
+  utils: buildPath( { ext: 'js', name: 'utils', type: 'functions' } )
 };
 const config = require( zettel.config.path );
 const { Logging, Timezone } = config;
@@ -24,11 +24,12 @@ const logging = Logging || {
 const dateStrings = require( zettel.dateStrings.path );
 const getDurationString = require( zettel.duration.path );
 const { months, weekdays } = dateStrings;
-const { isPlainObject } = dS;
+const {  } = require( zettel.dS.path );
 const Err = require( zettel.Err.path );
 const fm = require( zettel.fm.path );
 const logger = require( zettel.logger.path );
 const paket = require( zettel.paket.path );
+const { count, isPlainObject } = require( zettel.utils.path );
 
 /** Validates an IANA time zone identifier.
  *
@@ -268,7 +269,7 @@ const buildLogPath = ( pattern, timestamp, counterIndex = 0 ) => {
  *
  * @param { Object } logObj - the logObj package for the contents of the body.
  * @param { string } format - a supported output language formatting type.
- * @returns { Object | string | void } I don't know if it's going to directly call the file writers or return values to them just yet or what kind of value it might return.
+ * @returns { Object } Will have to return an object of componets for the logWriter to determine what to do with.
  * @throws { TypeError } - when logObj and format aren't the proper types or format isn't a supported option.
  */
 const bodyBuilder = ( logObj, format ) => {
@@ -280,4 +281,6 @@ const bodyBuilder = ( logObj, format ) => {
   const useFormat = KNOWN_FORMATS[ format ] ? format : Object.keys( KNOWN_FORMATS ).find( key => { return KNOWN_FORMATS[ key ].includes( format ); } );
   const { logData: data, timestamp, type, verbosity } = logObj;
   const { cSpecifiers = [], message } = logData;
+  const usedSpecifiers = count( message, /%%|%[Odfios]/g ) - count( message, /%%/g );
+  const cSpecOverflow = cSpecifiers.length > usedSpecifiers ? cSpecifiers.slice( usedSpecifiers ) : [];
 };

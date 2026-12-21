@@ -1,9 +1,11 @@
 const modData = { ext: 'js', name: 'logger', type: 'functions' };
 
 /* HEADER */
+const util = require( 'node:util' );
 const ansi = require( './ansi.js' );
 const buildPath = require( './Utilities/buildPath.js' );
 const modPath = ansi.path( buildPath( modData ).path );
+const { isPlainObject } = require( buildPath( { ...modData, group: 'Utilities', name: 'dataStructures' } ).path );
 
 /* HEADER */
 const eventListener = ( logType, logObject, acknowledge, verbosity = 5 ) => {
@@ -56,6 +58,8 @@ const standardizePlatform = ( errorPlatform, errObject ) => {
 
 /* HEADER */
 const doLogging = async ( { data, type, verbosity } ) => {
+  if ( typeof type !== 'string' ) { type = isPlainObject( type ) ? 'unknownType' : String( type ); }
+  verbosity = !Number.isFinite( Number( verbosity ) ) ? 5 : Number( verbosity );
   const errorPlatform = data?.errorPlatform;
   let logData = data, standardizationError = null;
   if ( errorPlatform ) {
@@ -66,14 +70,14 @@ const doLogging = async ( { data, type, verbosity } ) => {
     logEvent( 'log:caution', { cSpecifiers: [ modPath ], message: '`%s:doLogging()` received `type` without `log:` prefix - standardizing to `LOG:`.' }, verbosity );
     type = 'LOG:' + type;
   }
-  const logObject = { data: logData, timestamp: new Date(), type: type, verbosity: verbosity ?? 5 };
+  const logObject = { data: logData, timestamp: new Date(), type: type, verbosity: verbosity };
   if ( standardizationError ) { logObject.standardizationError = standardizationError; }
   const outputs = await Promise.allSettled( [
     Promise.resolve().then( () => sendToConsole( logObject ) ),
 //    Promise.resolve().then( () => sendToDatabase( logObject ) ),// Comment this out until it is built
 //    Promise.resolve().then( () => sendToFile( logObject ) )//      Comment this out until it is built
   ] );
-  return { logObject: logObject, outputs: { /*console: outputs.?[ 0 ], database: outputs.?[ 1 ], file: outputs.?[ 2 ]*/ } };
+  return { logObject: logObject, outputs: { console: outputs.?[ 0 ], /*database: outputs.?[ 1 ], file: outputs.?[ 2 ]*/ } };
 };
 
 const knownErrorPlatforms = {};

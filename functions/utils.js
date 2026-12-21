@@ -7,6 +7,7 @@ const modData = { ext: 'js', name: 'utils', type: 'functions' };
  * @description
  *   Provides common data structure helpers, path resolution, duration formatting, secret management, internationalization, and parsing utilities.
  *
+ * @property { Function } count - Counts the number of patterns in a string.
  * @property { Object< Function > } dS - Following collection of data structure checks and identifiers.
  *  - { Function } isNativeJS - Checks whether a value is a native JavaScript structure.
  *  - { Function } isNodeEnv - Checks whether a value is a Node.js process.env object.
@@ -51,6 +52,27 @@ const modPaths = {
   parser: buildPath( { ...basePath, name: 'parser' } ).path,
   utils: buildPath( modData ).path
 };
+const count = ( str, pattern ) => {
+  if ( typeof str !== 'string' ) { return 0; }
+  if ( typeof pattern !== 'string' && !( pattern instanceof RegExp ) ) { return 0; }
+  if ( typeof pattern === 'string' ) {
+    if ( pattern === '' ) { return 0; }
+    const match = pattern.match( /^\/(.+)\/([dgimsuvy]*)$/ );
+    if ( match ) {
+      const flags = match[ 2 ] ? Array.from( new Set( [ ...match[ 2 ].split( '' ), 'g' ) ) : [ 'g' ];
+      try { pattern = new RegExp( match[ 1 ], flags.join( '' ) ); }
+      catch ( err ) {
+        if ( err instanceof SyntaxError ) { return str.split( pattern ).length - 1; }
+        const warningMsg = '%s:count() returning `0` after encountering a %s attempting to process `%s` string `pattern` as a RegExp.';
+        console.warn( warningMsg, ansi.path( modPaths.utils ), ansi.bold( typeof err ), pattern );//Should use logger later
+        return 0;
+      }
+    }
+    else { return str.split( pattern ).length - 1; }
+  }
+  if ( !pattern.global ) { pattern = new RegExp( pattern.source, pattern.flags + 'g' ); }
+  return ( str.match( pattern ) || [] ).length;
+};
 const { isNativeJS, isNodeJS, isPlainObject, isFSOptions, asBoolean, getType } = require( modPaths.dS );
 const dS = { isNativeJS, isNodeJS, isPlainObject, isFSOptions, asBoolean, getType };
 const duration = require( modPaths.duration );
@@ -59,4 +81,4 @@ const getSecrets = require( modPaths.getSecrets );
 const i18n = require( modPaths.i18n );
 const parser = require( modPaths.parser );
 
-module.exports = { dS, buildPath, duration, fm, getSecrets, i18n, parser };
+module.exports = { count, dS, buildPath, duration, fm, getSecrets, i18n, parser };
