@@ -1,5 +1,5 @@
 const modData = { ext: 'js', group: 'loggers', name: 'logFile', type: 'functions' };
-//const util = require( 'node:util' );
+const util = require( 'node:util' );
 const buildPath = require( '../Utilities/buildPath.js' );
 const modFullData = buildPath( modData ), modPath = modFullData.path;
 const zettel = {
@@ -7,28 +7,23 @@ const zettel = {
   dateStrings: buildPath( { ext: 'json', name: 'dateStrings', type: 'jsonObjects' } ),
   duration: buildPath( { ext: 'js', group: 'Utilities', name: 'duration', type: 'functions' } ),
   Err: buildPath( { ext: 'js', name: 'Err', type: 'functions' } ),
-  fm: buildPath( { ext: 'js', group: 'Utilities', name: 'fileManager', type: 'functions' } ),
+  logging: buildPath( { ext: 'json', name: 'logFileDefaults', type: 'jsonObjects' } ),
   logger: buildPath( { ext: 'js', name: 'logger', type: 'functions' } ),
   paket: buildPath( { ext: 'json', name: 'package' } ),
   utils: buildPath( { ext: 'js', name: 'utils', type: 'functions' } )
 };
 const config = require( zettel.config.path );
-const { Logging, Timezone } = config;
-const logging = Logging || {
-  crashPath: '$/logs/Crashes ({Counter})/{Date:Y-m-d@H-i-s}.log',
-  initializationPath: '$/logs/Initializations ({Counter})/{Date:Y-m-d@H-i-s}.log',
-  loggerPath: '$/logs/Runs/{Date:Y-M-j@S}.log',
-  loggerDuration: 86400,
-  loggerMaxRecords: 14
-};
+const defLogging = fm.getJSON( zettel.logging.path );
+const { Logging = defLogging, Timezone } = config;
 const dateStrings = require( zettel.dateStrings.path );
 const getDurationString = require( zettel.duration.path );
-const { months, weekdays } = dateStrings;
 const Err = require( zettel.Err.path );
-const fm = require( zettel.fm.path );
 const logger = require( zettel.logger.path );
 const paket = require( zettel.paket.path );
-const { count, isPlainObject } = require( zettel.utils.path );
+const { count, dS, fm, isPlainObject } = require( zettel.utils.path );
+const { asNonFinite, getType } = dS;
+const { months, weekdays } = dateStrings;
+const logging = Logging || ;
 
 /** Validates an IANA time zone identifier.
  *
@@ -264,22 +259,68 @@ const buildLogPath = ( pattern, timestamp, counterIndex = 0 ) => {
   return buildPath( pathData ).path;
 };
 
-/** Builds the contents of the body of the log files.
+/** Maps the types for the entries of an asset object */
+const assetMapper = ( assets ) => {
+  if ( !isPlainObject( assets ) ) { throw new TypeError( '`assets` must be a plain object.' ); }
+  let { maxContainerDepth, maxInlineLength } = logging;
+  maxContainerDepth = asNonFinite( maxContainerDepth ) === 'Infinity' ? Infinity : asInteger( maxContainerDepth ) ?? defLogging.maxContainerDepth;
+  maxInlineLength = asNonFinite( maxInlineLength ) === 'Infinity' ? Infinity : asInteger( maxInlineLength ) ?? defLogging.maxInlineLength;
+  const limits = { maxContainerDepth, maxInlineLength };
+  Object.entries( limits ).forEach( ( [ name, value ] ) => {
+    if ( value === Infinity ) {
+      logger.logEvent( 'log:caution', { cSpecifiers: [ name ], message: 'Logging.%s is set to `Infinity`. This could be a bad idea.' } );
+      return;
+    }
+    if ( !Number.isSafeInteger( value ) || value < 0 ) { throw new RangeError( 'Logging.' + name + ' must be a non-negative integer or `Infinity`.' ); }
+  } );
+  const ancestors = new WeakSet();
+  const mapValue = ( value, depth ) => {
+    const type = getType( value );
+    const isArray = Array.isArray( value );
+    const isObject = type === 'JavaScript:Object' && isPlainObject( value );
+    if ( !isArray && !isObject ) { return type; }
+    const isEmpty = isArray ? value.length === 0 : Object.keys( value ).length === 0;
+    if ( isEmpty ) { return type; }
+    if ( depth >= maxContainerDepth ) { return type; }
+    if ( ancestors.has( value ) ) { return type; }
+    let serialized;
+    try { serialized = JSON.stringify( value ); }
+    catch ( objError ) { return type; }
+    if ( typeof serialized !== 'string' ) { return type; }
+    if ( serialized.length > maxInlineLength ) { return type; }
+    ancestors.add( value );
+    let mapped;
+    if ( isArray ) { mapped = value.map( item => mapValue( item, depth + 1 ) ); }
+    else { mapped = Object.fromEntries(  Object.entries( value ).map( ( [ key, item ] ) => { return [ key, mapValue( item, depth + 1 ) ]; } ) ); }
+    ancestors.delete( value );
+    return mapped;
+  };
+  return Object.fromEntries( Object.entries( assets ).map( ( [ key, value ] ) => { return [ key, mapValue( value, 0 ) ]; } ) );
+};
+
+/** Collects, interprets, and organizes the inputs needed to build the log file body.
  *
  * @param { Object } logObj - the logObj package for the contents of the body.
  * @param { string } format - a supported output language formatting type.
  * @returns { Object } Will have to return an object of componets for the logWriter to determine what to do with.
- * @throws { TypeError } - when logObj and format aren't the proper types or format isn't a supported option.
+ * @throws { RangeError } - when format isn't a supported option.
+ * @throws { TypeError } - when logObj and format aren't the proper types.
  */
-const bodyBuilder = ( logObj, format ) => {
+const prepareBody = ( logObj, format ) => {
   if ( !isPlainObject( logObj ) ) { throw new TypeError( '`' + typeof logObj + '` is not the expected `Object` type for `logObj` in `' + modPath + ':bodyBuilder()`' ); }
   if ( typeof format !== 'string' ) { throw new TypeError( '`' + typeof format + '` is not the expected `string` type for `format` in `' + modPath + ':bodyBuilder()`' ); }
   const KNOWN_FORMATS = { 'chalk': [ 'ansi' ], 'json': [ 'json' ], 'markdown': [ 'md' ], 'plaintext': [ 'log', 'txt' ] };
   const arrFormats = Object.entries( KNOWN_FORMATS ).flatMap( [ key, values ] => { return [ key, ...values ]; } );
-  if ( arrFormats.indexOf( format ) === -1 ) { throw new TypeError( '`' + format + '` is not a supported output `format` for `' + modPath + ':bodyBuilder()`' ); }
+  if ( arrFormats.indexOf( format ) === -1 ) { throw new RangeError( '`' + format + '` is not a supported output `format` for `' + modPath + ':bodyBuilder()`' ); }
   const useFormat = KNOWN_FORMATS[ format ] ? format : Object.keys( KNOWN_FORMATS ).find( key => { return KNOWN_FORMATS[ key ].includes( format ); } );
   const { logData, standardizationError, timestamp, type, verbosity } = logObj;
-  const { cSpecifiers = [], errorPlatform, message, showTag, showTime, ...extraAssets } = logData;
-  const usedSpecifiers = count( message, /%%|%[Odfios]/g ) - count( message, /%%/g );
+  const { cSpecifiers = [], errorPlatform, message: rawMsg, showTag, showTime, ...extraAssets } = logData;
+  const usedSpecifiers = count( message, /%%|%[Ocdfios]/g ) - count( message, /%%/g );
   extraAssets.cSpecOverflow = cSpecifiers.length > usedSpecifiers ? cSpecifiers.slice( usedSpecifiers ) : [];
+  const message = usedSpecifiers > 0 ? util.format( rawMsg, ...cSpecifiers.slice( 0, usedSpecifiers ) ) : rawMsg.replace( /%%/g, '%' );
+  const body = { message, standardizationError, timestamp, type, verbosity };
+  /* TBD */
+
+  /* TBD */
+  return { body, extraAssets, format: useFormat };
 };

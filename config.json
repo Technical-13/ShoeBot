@@ -19,7 +19,9 @@
     "initializationPath": "$/logs/Initialization ({Date:Y-m-d@H-i-s}).log",
     "loggerPath": "$/logs/{Date:Y}/{Date:M}/{Date:j@S}.log",
     "loggerDuration": 86400,
-    "loggerMaxRecords": 31
+    "loggerMaxRecords": 31,
+    "maxContainerDepth": 3,
+    "maxInlineLength": 1000
   },
   "maxEvents": 50,
   "Name": "ShoeBot",

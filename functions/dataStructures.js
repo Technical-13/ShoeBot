@@ -14,6 +14,8 @@ const modData = { ext: 'js', name: 'dataStructures', type: 'functions' };
  *
  *   Vanilla/Environment type converters
  * @property { Function } asBoolean - Converts a supported boolean-like value to a boolean.
+ * @property { Function } asInteger - Converts a supported integer-like value to a integer.
+ * @property { Function } asNonFinite - Converts a supported non-finite-like value to its Number representation.
  *
  *   MongoDB/Mongoose structures
  * @property { Function } isDbDoc - Checks whether a value is a Mongoose document.
@@ -114,6 +116,34 @@ const asBoolean = val => {
   return false;
 };
 
+/** Converts a supported integer-like value to a integer.
+ *
+ * @param { * } val - The value to convert.
+ * @returns { integer } The converted integer; unsupported values return null.
+ */
+const asInteger = val => {
+  if ( Number.isSafeInteger( val ) ) { return val; }
+  if ( typeof val !== 'boolean' && typeof val !== 'number' && typeof val !== 'string' ) { return null; }
+  if ( typeof val === 'string' && val.trim() === '' ) { return null; }
+  const num = Number( val );
+  if ( !Number.isFinite( num ) ) { return null; }
+  const integer = Math.trunc( num );
+  return Number.isSafeInteger( integer ) ? integer : null;
+};
+
+/** Converts a supported non-finite-like value to its Number representation.
+ *
+ * @param { * } val - The value to convert.
+ * @returns { integer } The converted Number; unsupported values return null.
+ */
+const asNonFinite = val => {
+  if ( typeof val !== 'number' && typeof val !== 'string' ) { return null; }
+  if ( typeof val === 'string' && val.trim() === '' ) { return null; }
+  const num = Number( val );
+  if ( Number.isNaN( num ) && val !== 'NaN' && !Number.isNaN( val ) ) { return null; }
+  return !Number.isFinite( num ) ? num : null;
+};
+
 /* MongoDB/Mongoose structures */
 const isDb = require( buildPath( { ...modData, name: 'isDb', platform: 'libStructures' } ).path );
 const { isDbStructure, getDbType } = isDb;
@@ -133,4 +163,6 @@ const getType = val => {
   return 'Unknown:' + defaultName;
 };
 
-module.exports = { isNativeJS, isNodeJS, isPlainObject, isFSOptions, asBoolean, ...isDb, getType };
+const VEcheckers = { isNativeJS, isNodeJS, isPlainObject, isFSOptions };
+const VEconverters = { asBoolean, asInteger, asNonFinite };
+module.exports = { ...VEcheckers, ...VEconverters, ...isDb, getType };

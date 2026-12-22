@@ -1,0 +1,9 @@
+{
+  "crashPath": "$/logs/Crashes ({Counter})/{Date:Y-m-d@H-i-s}.log",
+  "initializationPath": "$/logs/Initializations ({Counter})/{Date:Y-m-d@H-i-s}.log",
+  "loggerPath": "$/logs/Runs/{Date:Y-M-j@S}.log",
+  "loggerDuration": 86400,
+  "loggerMaxRecords": 14,
+  "maxContainerDepth": 3,
+  "maxInlineLength": 1000
+}
